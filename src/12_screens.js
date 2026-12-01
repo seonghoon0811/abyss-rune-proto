@@ -288,7 +288,7 @@ class CampScreen extends Screen{
   /* 어둠: 빛 단계 반지름 밖 */
   g.restore();
   const sx=(T[0]-this.cx)*sc+w/2,sy=(T[1]-this.cy)*sc+h/2,R=this.lightR*sc;
-  scDark(g,w,h,sx,sy,R*1.25,.5);scDrawEyes(g,sx,sy,R*1.05,t,1.25);
+  scDark(g,w,h,sx,sy,R*1.25,.5);
   /* 잠긴 시설 이름은 어둠 위에 흐리게 */
   g.textAlign='center';for(const f of CAMP.fac){const x=(f.x-this.cx)*sc+w/2,y=(f.y-this.cy)*sc+h/2,lock=f.st>this.stage,nr=this.near===f;
    g.font=`${nr?800:700} ${Math.round(15*Math.max(.9,sc))}px "Noto Sans KR",sans-serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';
