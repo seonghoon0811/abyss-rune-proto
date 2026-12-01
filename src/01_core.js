@@ -38,7 +38,7 @@ const META=[
  {id:'potion',name:'연금술의 룬',desc:'시작 물약 +1 · 벨트 +1칸',max:3,cost:l=>20+l*20},
  {id:'luck',name:'행운의 룬',desc:'아이템 등급 상승 확률 증가',max:5,cost:l=>15+l*12},
  {id:'reroll',name:'운명의 룬',desc:'레벨업 새로고침 +1회',max:5,cost:l=>20+l*15},
- {id:'greed',name:'탐욕의 룬',desc:'영혼석 획득 +10%',max:5,cost:l=>25+l*15},
+ {id:'greed',name:'탐욕의 룬',desc:'잿불 획득 +10%',max:5,cost:l=>25+l*15},
  {id:'revive',name:'불사의 룬',desc:'원정마다 1회 부활 (체력 50%)',max:1,cost:()=>150}
 ];
 const meta=store.get('abyss_meta_v2',null)||store.get('abyss_meta_v1',null)||{souls:0,up:{}};

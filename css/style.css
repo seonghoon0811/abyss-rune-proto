@@ -282,3 +282,20 @@ kbd{border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--bon
 @media (max-width:1300px){.selArt{display:none}}
 .stRow{font-size:13px;grid-template-columns:58px 1fr 70px}.stRow b{font-size:14px}.stPips i{height:8px}
 .selTraits li{font-size:14px}.wcard b{font-size:15px}.wcard small{font-size:12px}.selPanel .rpEyebrow{font-size:11.5px}
+/* v1.01 인게임 창·버튼·카드에 같은 UI 체계 적용(돌판 패널 · 금빛 선 · 명조 제목 · 각진 모서리) */
+.slab{position:relative;border-radius:0;background:linear-gradient(180deg,var(--pan1),var(--pan2));border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.6)}
+.slab h2{font-family:var(--serif);letter-spacing:.05em;color:#efe6d4}
+.slab h3{font:700 12px "Noto Sans KR",sans-serif;letter-spacing:.28em;color:var(--gold)}
+.btn{border-radius:0;background:linear-gradient(180deg,#8a4a22,#5a2c14);border-color:#d49a5a;color:#fff4df;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,220,170,.22)}
+.btn.ghost{background:rgba(14,11,11,.7);border-color:var(--line2);color:var(--txt);box-shadow:none}
+.btn.on{background:linear-gradient(180deg,#8a4a22,#5a2c14);border-color:var(--goldhi)}
+.btn.warn,.btn.quit.arm{background:linear-gradient(180deg,#7a2a1c,#4a1810);border-color:#c2563a}
+.card{border-radius:0;background:rgba(10,8,9,.7);border-color:var(--line)}
+.card:hover{border-color:var(--gold)}
+.card.sel{border-color:var(--goldhi);box-shadow:0 0 0 1px rgba(240,212,154,.5) inset,0 0 18px rgba(232,132,58,.18)}
+.card b{font-family:var(--serif)}
+.tg{border-radius:0;border-color:var(--line);background:rgba(10,8,9,.7)}
+kbd{border-radius:0;border-color:var(--line2)}
+.rtStep{border-radius:0;border-color:var(--line)}.rtStep.on{border-color:var(--ember)}
+.campHud b{font-family:var(--serif);color:var(--goldhi);letter-spacing:.08em}
+input{border-radius:0!important;border-color:var(--line2)!important;background:#0e0b0b!important}

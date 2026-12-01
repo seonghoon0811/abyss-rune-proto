@@ -65,7 +65,7 @@ function plogFeedback(rate,text){const R=PLOG.last;if(!R)return false;R.fb={r:ra
 function plogClear(){PLOG.runs=PLOG.cur?[PLOG.cur]:[];if(PLOG.cur)PLOG.cur.ev=PLOG.cur.ev.slice(-1);plogSave();}
 
 /* v0.10.30 테스터 계정 → v0.10.31 가입 신청·승인: 게임에서 아이디·비밀번호·닉네임으로 가입 신청 → 운영자가 시트 testers 탭에서 '승인' →
-   로그인하면 룬 제단 진행(영혼석·강화·도감·자동 합성/분해 설정)을 수신 웹앱 saves 탭에 저장하고 다른 기기에서 이어 한다.
+   로그인하면 룬 제단 진행(잿불·강화·도감·자동 합성/분해 설정)을 수신 웹앱 saves 탭에 저장하고 다른 기기에서 이어 한다.
    로그인하면 서버가 기기 토큰을 주고 이 기기는 토큰만 보관한다(비밀번호는 저장하지 않음). 운영자가 발급한 초대 코드로도 로그인할 수 있다.
    화면·소리 같은 기기 설정은 기기마다 따로 둔다. 로그인 전(게스트) 진행은 abyss_meta_guest에 보관했다가 로그아웃하면 되돌린다.
    같은 계정으로 두 기기에서 동시에 하면 마지막에 저장한 쪽이 남는다 */

@@ -99,7 +99,7 @@ function runRaid(k,a){
 function raidReward(R){
  const lv=Math.max(1,Math.ceil(gsIdx()/3));for(let i=0;i<8;i++)dropGem(P.x+rand(-70,70),P.y+rand(-70,70),3*lv);
  dropItem(P.x+rand(-40,40),P.y+rand(-40,40),R.k==='elite'?2:1);S.pick.push({k:'soul',x:P.x+20,y:P.y,v:R.k==='elite'?3:2});
- setBanner('습격 격퇴');toast(`<b style="color:#ffd24a">습격 격퇴</b> · ${RAID_NM[R.k]} — 경험치·장비·영혼석`);SFX('level');plog('raid_clear',{k:R.k,sec:Math.round(S.t-R.t0)});
+ setBanner('습격 격퇴');toast(`<b style="color:#ffd24a">습격 격퇴</b> · ${RAID_NM[R.k]} — 경험치·장비·잿불`);SFX('level');plog('raid_clear',{k:R.k,sec:Math.round(S.t-R.t0)});
 }
 /* v0.10.24 선택형 제단(데스 머스트 다이의 조우 참고): 스테이지마다 하나, 닿으면 게임이 멈추고 3개 중 1개(득과 실)를 고름. 효과는 이번 막 동안. 수치 data/balance.json ALTAR */
 const ALTAR=BALANCE.ALTAR;
@@ -115,12 +115,12 @@ function pickAltar(i){if(state!=='altar')return;if(S.encNpc){pickNpc(i);return;}
  recalc();plog('altar',{k});setBanner(O.n);closeAltar();}
 /* v0.10.25 조우 NPC: 스테이지마다 22초 뒤 1명(떠도는 상인·갇힌 순례자·망령 기사 중 무작위). 닿으면 대화 선택지 2~3개. 수치 data/balance.json NPC */
 const NPC=BALANCE.NPC,NPC_T={
- merchant:{n:'떠도는 상인 모르그',tint:'#d0a040',say:'"망자의 땅에서도 장사는 하지. 영혼석만 있다면."'},
+ merchant:{n:'떠도는 상인 모르그',tint:'#d0a040',say:'"망자의 땅에서도 장사는 하지. 잿불만 있다면."'},
  pilgrim:{n:'갇힌 순례자',tint:'#e8e0c0',say:'"사슬을 풀어 주시오… 그들이 곧 나를 찾으러 올 것이오."'},
  knight:{n:'망령 기사',tint:'#7080c0',say:'"검을 들어라, 산 자여. 아니면 무릎 꿇고 기도하라."'}};
 function placeNpc(){const A=S.arena,ks=Object.keys(NPC_T);for(let k=0;k<40;k++){const a=rand(0,TAU),d=rand(NPC.dist[0],NPC.dist[1]),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(A&&(x-A.x)**2+(y-A.y)**2>(A.R-140)**2)continue;if(blockedPt(x,y))continue;const kind=pick(ks);getChunk(Math.floor(x/CH),Math.floor(y/CH)).objs.push({t:'npc',kind,x,y,r:16});toast(`<b style="color:#ffd27a">${NPC_T[kind].n}</b> · 조우 · 지도 ●`);return true;}return false;}
 function npcOpts(kind){const c=NPC.merchantCost;
- if(kind==='merchant')return[{n:`장비 사기 · 영혼석 ${c[0]}`,g:'이 막에서 나올 수 있는 좋은 장비 1개',c:`영혼석 −${c[0]}`,ok:()=>S.souls>=c[0],f:()=>{S.souls-=c[0];dropItem(P.x+30,P.y,2);}},{n:`물약 사기 · 영혼석 ${c[1]}`,g:'물약 2개',c:`영혼석 −${c[1]}`,ok:()=>S.souls>=c[1],f:()=>{S.souls-=c[1];P.potions=Math.min(P.potMax,P.potions+2);}}];
+ if(kind==='merchant')return[{n:`장비 사기 · 잿불 ${c[0]}`,g:'이 막에서 나올 수 있는 좋은 장비 1개',c:`잿불 −${c[0]}`,ok:()=>S.souls>=c[0],f:()=>{S.souls-=c[0];dropItem(P.x+30,P.y,2);}},{n:`물약 사기 · 잿불 ${c[1]}`,g:'물약 2개',c:`잿불 −${c[1]}`,ok:()=>S.souls>=c[1],f:()=>{S.souls-=c[1];P.potions=Math.min(P.potMax,P.potions+2);}}];
  if(kind==='pilgrim')return[{n:'사슬을 끊는다',g:`이번 막 공격력 +${Math.round((NPC.pilgrimDmg-1)*100)}%`,c:'추격자(정예 무리 2) 출현',f:()=>{P.altar=(P.altar||[]).concat('pilgrim');for(let i=0;i<2;i++)spawnElitePack();setBanner('추격자가 나타났다');}}];
  return[{n:'결투를 받아들인다',g:'네임드 처치 시 상급 장비 확정',c:'네임드 1체 출현',f:()=>{spawnNamed();}},{n:'무릎 꿇고 기도한다',g:`체력 ${Math.round(NPC.knightHeal*100)}% 회복`,c:'대가 없음',f:()=>{heal(P.stats.maxHp*NPC.knightHeal);}}];}
 function openNpc(o){const T=NPC_T[o.kind],L=npcOpts(o.kind);S.encNpc=o;S.npcL=L;$('altarTitle').textContent=T.n;$('altarSub').textContent=T.say;
@@ -188,7 +188,7 @@ function takeItem(it,quiet){
  if(empty){P.gear[empty]=it;recalc();if(!quiet)toast(`<b style="color:${col}">${esc(it.name)}</b> 장착 · ${SLOTS[empty].n}`);return;}
  const A=meta.set.salv;
  const SY=meta.set.syn,synWants=SY.on&&SY.rar[it.rar]&&grpOk(it,SY)&&it.rar<synCap();
- if(A.on&&A.rar[it.rar]&&grpOk(it,A)&&!synWants&&!(A.protect&&isBetter(it)&&!P.bag.some(b=>b.type===it.type&&b.power>=it.power))){S.souls+=SALV[it.rar];S.autoSalv=(S.autoSalv||0)+1;if(!quiet)toast(`<span style="color:${col}">${esc(it.name)}</span> 자동 분해${SALV[it.rar]?` · 영혼석 +${SALV[it.rar]}`:''}`);return;}
+ if(A.on&&A.rar[it.rar]&&grpOk(it,A)&&!synWants&&!(A.protect&&isBetter(it)&&!P.bag.some(b=>b.type===it.type&&b.power>=it.power))){S.souls+=SALV[it.rar];S.autoSalv=(S.autoSalv||0)+1;if(!quiet)toast(`<span style="color:${col}">${esc(it.name)}</span> 자동 분해${SALV[it.rar]?` · 잿불 +${SALV[it.rar]}`:''}`);return;}
  if(P.bag.length>=BAG){let worst=it;for(const b of P.bag)if(b.power<worst.power)worst=b;if(worst!==it){P.bag.splice(P.bag.indexOf(worst),1);P.bag.push(it);}S.souls+=SALV[worst.rar];toast(`가방이 가득 차 <span style="color:${RARITY[worst.rar].col}">${esc(worst.name)}</span> 분해`);return;}
  P.bag.push(it);S.newItems++;
  if(isBetter(it)){S.better={it,t:S.t};}
@@ -217,7 +217,7 @@ function autoSynth(force){
  if(made.length)toast(`${force?'':'자동 '}합성 ${made.length}회 · ${made.slice(-3).map(o=>`<b style="color:${RARITY[o.rar].col}">${esc(o.name)}</b>`).join(', ')}`);
  return made.length;
 }
-function autoSalvNow(quiet){const A=meta.set.salv,keep=A.protect?keepSet():null,SY=meta.set.syn;let n=0,soul=0;for(let i=P.bag.length-1;i>=0;i--){const it=P.bag[i];if(A.rar[it.rar]&&grpOk(it,A)&&!(SY.on&&SY.rar[it.rar]&&it.rar<synCap())&&!(keep&&keep.has(it))){P.bag.splice(i,1);soul+=SALV[it.rar];n++;}}S.souls+=soul;if(n)toast(`${n}개 분해 · 영혼석 +${soul}`);else if(!quiet)toast('조건 맞는 아이템 · 없음');}
+function autoSalvNow(quiet){const A=meta.set.salv,keep=A.protect?keepSet():null,SY=meta.set.syn;let n=0,soul=0;for(let i=P.bag.length-1;i>=0;i--){const it=P.bag[i];if(A.rar[it.rar]&&grpOk(it,A)&&!(SY.on&&SY.rar[it.rar]&&it.rar<synCap())&&!(keep&&keep.has(it))){P.bag.splice(i,1);soul+=SALV[it.rar];n++;}}S.souls+=soul;if(n)toast(`${n}개 분해 · 잿불 +${soul}`);else if(!quiet)toast('조건 맞는 아이템 · 없음');}
 /* 일괄 합성: 지정 등급(또는 일반→전설 연쇄)을 같은 부위 우선으로 3개씩 모두 합성 */
 function batchSynth(rar){const prot=meta.set.syn.protect,rs=rar==='all'?[...Array(TOPR).keys()]:[rar],made=[];
  for(const r of rs){let g=0;while(g++<300){const keep=prot?keepSet():null,pool=P.bag.filter(i=>i.rar===r&&!(keep&&keep.has(i)));if(pool.length<3)break;const by={};for(const i of pool)(by[i.type+(i.wt||'')]=by[i.type+(i.wt||'')]||[]).push(i);
@@ -225,7 +225,7 @@ function batchSynth(rar){const prot=meta.set.syn.protect,rs=rar==='all'?[...Arra
  toast(made.length?`일괄 합성 ${made.length}회 · ${made.slice(-3).map(o=>`<b style="color:${RARITY[o.rar].col}">${esc(o.name)}</b>`).join(', ')}`:'합성 재료 부족 · 같은 등급 3개');return made.length;}
 /* 일괄 분해: 지정 등급 전부 또는 선택한 아이템 전부 */
 function batchSalv(rar,list){const prot=meta.set.salv.protect,keep=prot?keepSet():null;let n=0,soul=0;for(let i=P.bag.length-1;i>=0;i--){const it=P.bag[i];const ok=list?list.includes(it):it.rar===rar&&!(keep&&keep.has(it));if(ok){P.bag.splice(i,1);soul+=SALV[it.rar];n++;}}S.souls+=soul;sel=null;
- toast(n?`${list?'선택한 아이템':RARITY[rar].name+' 등급'} ${n}개 분해 · 영혼석 +${soul}`:'분해 대상 · 없음');}
+ toast(n?`${list?'선택한 아이템':RARITY[rar].name+' 등급'} ${n}개 분해 · 잿불 +${soul}`:'분해 대상 · 없음');}
 let salvSel=[],salvMode=false;
 let lastTap={key:'',t:0};
 /* 가방 아이템을 알맞은 칸에 바로 장착(반지는 더 약한 칸과 교체) */

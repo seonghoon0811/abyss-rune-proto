@@ -168,7 +168,7 @@ function updatePickups(dt){
    if(g.k==='xp'){gainXp(g.v);}
    else if(g.k==='item'){takeItem(g.it);SFX('item',g.it.rar);}
    else if(g.k==='potion'){if(P.potions<P.potMax)P.potions++;else heal(st.maxHp*.15);}
-   else if(g.k==='soul'){S.souls+=g.v;toast(`<span class="soul">영혼석 +${g.v}</span>`);}
+   else if(g.k==='soul'){S.souls+=g.v;toast(`<span class="soul">잿불 +${g.v}</span>`);}
    else if(g.k==='magnet'){for(const o of S.pick)if(o.k==='xp')o.pull=true;}}
  }
  S.pick=S.pick.filter(g=>!g.dead);

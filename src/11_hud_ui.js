@@ -80,7 +80,7 @@ function drawHUD(){
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,VW,8);ctx.fillStyle='#4aa3ff';ctx.fillRect(0,0,P.lvl>=LVMAX?VW:VW*P.xp/P.need,8);
  const MR=narrow?48:70;drawMinimap(MR);
  ctx.textAlign='left';ctx.fillStyle='#e8dcc4';ctx.font=font(800,18);ctx.fillText('Lv.'+P.lvl,14,MR*2+42);
- ctx.font=font(500,12);ctx.fillStyle='#a39a8c';ctx.fillText(`처치 ${S.kills} · 영혼석 ${S.souls}`,14,MR*2+60);
+ ctx.font=font(500,12);ctx.fillStyle='#a39a8c';ctx.fillText(`처치 ${S.kills} · 잿불 ${S.souls}`,14,MR*2+60);
  {let ay=MR*2+60;for(const a of (P.altar||[]))if(a&&a.t>0){ay+=16;const O=BALANCE.ALTAR.opts[a.k];ctx.fillStyle=a.t<10?'#ff8a7a':'#c9a0ff';const sc=Math.ceil(a.t);ctx.fillText(`◆ ${O.n} ${Math.floor(sc/60)}:${String(sc%60).padStart(2,'0')}`,14,ay);}}/* v0.10.35 제단 효과 남은 시간 */
  if(P.bag.length){ctx.fillStyle=S.newItems?'#7ae07a':'#a39a8c';ctx.fillText(`가방 ${P.bag.length}/${BAG}${S.newItems?` · 새 장비 ${S.newItems} (Tab)`:''}`,14,MR*2+76);}
  ctx.textAlign='center';ctx.font=font(700,narrow?13:15);ctx.fillStyle='#e8dcc4';ctx.fillText(actInfo().name+(S.act>ACT_N?` +${Math.floor((S.act-1)/ACT_N)}`:'')+` · 스테이지 ${S.stage}/${STAGES}`,VW/2,30);
@@ -138,8 +138,8 @@ function renderMenu(){
  sndLabels();
  $('classes').innerHTML=Object.entries(CLASSES).map(([id,c])=>`<button type="button" class="card${id===selCls?' sel':''}" data-cls="${id}">${svg(c.w,c.color,'rgba(255,255,255,.05)')}<b style="color:${c.color}">${c.name}</b><small>${c.desc}</small><small>무기 계열 · ${CLS_WT[id].map(x=>WTYPES[x].n).join(' · ')} · 체력 ${c.hp}</small><small style="color:#8fb8ff">이동기 · ${DASH[id].n} — ${DASH[id].d}</small><small style="color:#ffd24a">궁극기 · 무기마다 다름(${CLS_WT[id].map(x=>ultInfo(x).n).join(' · ')})</small></button>`).join('');
  $('wtypes').innerHTML=CLS_WT[selCls].map(x=>{const W=WTYPES[x],st=WEAPONS[W.start];return`<button type="button" class="card${x===selWT?' sel':''}" data-wt="${x}">${svg(x,CLASSES[selCls].color,'rgba(255,255,255,.05)')}<b>${W.n}</b><small>기본 공격 · ${W.ba.n} — ${W.ba.d}</small><small>계열 효과 · ${W.bonus}</small><small style="color:#ffd24a">시작 스킬 · 원정을 시작하면 ${startPool(x).length}개 중 3개를 보고 하나 선택</small><small style="color:#ffb020">궁극기 · ${ultInfo(x).n} — ${ultInfo(x).d}</small><small style="color:#a39a8c">${wtTree(x).map(w=>w.name).join(' · ')}</small></button>`;}).join('');
- $('soulTxt').innerHTML=`보유 영혼석 <span class="soul">${meta.souls}</span>`;
- $('shop').innerHTML=META.map(m=>{const l=meta.up[m.id],c=m.cost(l),mx=l>=m.max;return`<div class="card"><div><b>${m.name} <span class="tag">${l}/${m.max}</span></b><small>${m.desc}</small></div><button type="button" class="btn ghost" data-buy="${m.id}" ${mx||meta.souls<c?'disabled':''}>${mx?'최대':c+' 영혼석'}</button></div>`;}).join('');
+ $('soulTxt').innerHTML=`보유 잿불 <span class="soul">${meta.souls}</span>`;
+ $('shop').innerHTML=META.map(m=>{const l=meta.up[m.id],c=m.cost(l),mx=l>=m.max;return`<div class="card"><div><b>${m.name} <span class="tag">${l}/${m.max}</span></b><small>${m.desc}</small></div><button type="button" class="btn ghost" data-buy="${m.id}" ${mx||meta.souls<c?'disabled':''}>${mx?'최대':c+' 잿불'}</button></div>`;}).join('');
 }
 $('classes').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(b){selCls=b.dataset.cls;if(!CLS_WT[selCls].includes(selWT))selWT=CLS_WT[selCls][0];renderMenu();}});
 $('wtypes').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){selWT=b.dataset.wt;renderMenu();}});
@@ -167,7 +167,7 @@ function makeChoices(){
 }
 function choiceCard(c,i){
  if(c.k==='heal')return`<button type="button" class="card" data-i="${i}">${svg('heal','#ff6b6b','rgba(255,107,107,.12)')}<b>회복</b><small>최대 체력의 50% 회복</small></button>`;
- if(c.k==='soul')return`<button type="button" class="card" data-i="${i}">${svg('soul','#9fd6ff','rgba(159,214,255,.12)')}<b>영혼석</b><small>영혼석 +3</small></button>`;
+ if(c.k==='soul')return`<button type="button" class="card" data-i="${i}">${svg('soul','#9fd6ff','rgba(159,214,255,.12)')}<b>잿불</b><small>잿불 +3</small></button>`;
  if(c.k==='evo'||c.k==='fuse'){const w=WEAPONS[c.id],src=c.k==='evo'?`조건 달성 · ${WEAPONS[w.from].name} → 이 스킬`:`조건 달성 · ${WEAPONS[w.from[0]].name} + ${WEAPONS[w.from[1]].name} → 이 스킬 · 스킬 칸 +1`;
   return`<button type="button" class="card gold" data-i="${i}">${svg(w.icon,w.col,'rgba(255,210,74,.12)')}<b>${w.name} <span class="tag" style="color:#ffd24a">${c.k==='evo'?'진화':'융합'}</span></b><small>${src}</small><small style="color:#e8dcc4">${w.desc[0]}</small><small>선택 키 ${i+1}</small></button>`;}
  const D=c.k==='w'?WEAPONS[c.id]:PASSIVES[c.id],desc=c.k==='w'?D.desc[c.l-1]:D.desc+` (총 ${c.l}단계)`;
@@ -288,8 +288,8 @@ function renderDetail(){
  if(it.wt){const W=WTYPES[it.wt];h+=`<div class="a" style="color:#ffd24a">모든 피해 +${Math.round(Math.min(WEAP_IL.cap,it.il*WEAP_IL.k)*100)}% (아이템 레벨 ${it.il})${sel.k==='b'&&P.gear.weapon?` <span class="${it.il>P.gear.weapon.il?'plus':it.il<P.gear.weapon.il?'minus':''}">· 지금 무기 +${Math.round(Math.min(WEAP_IL.cap,P.gear.weapon.il*WEAP_IL.k)*100)}%</span>`:''}</div><div class="a" style="color:#ffd24a">기본 공격 · ${W.ba.n} — ${W.ba.d} · 기본 공격 피해 +${Math.round(it.il*6)}%</div><div class="a">계열 효과 · ${W.bonus}</div><div class="a" style="color:#a39a8c">스킬 트리 · ${wtTree(it.wt).map(w=>w.name).join(' · ')}</div>`;}
  if(sel.k==='b'){
   for(const s of T.slots){const cur=P.gear[s],dp=it.power-(cur?cur.power:0);h+=`<h3>${SLOTS[s].n} ${cur?`· 장착 중 <span style="color:${RARITY[cur.rar].col}">${esc(cur.name)}</span>`:'· 비어 있음'}</h3><div class="a" style="color:#a39a8c">장비 점수 ${cur?cur.power.toFixed(1)+' → ':''}${it.power.toFixed(1)} ${cur?`<span class="${dp>0?'plus':'minus'}">(${dp>0?'▲':'▼'}${Math.abs(dp).toFixed(1)})</span>`:''}${cur?' · '+Object.keys(GEAR_W.cat).map(k=>{const W=gearW(),x=itemScore(cur,W,k),y=itemScore(it,W,k),d2=y-x;return `${({atk:'공격',def:'생존',util:'편의'})[k]} ${Math.abs(d2)<.05?'=':`<span class="${d2>0?'plus':'minus'}">${d2>0?'▲':'▼'}${Math.abs(d2).toFixed(1)}</span>`}`;}).join(' · '):''}</div>${affLines(it,cur)}<div class="row" style="margin-top:8px"><button class="btn" type="button" data-act="eq:${s}">${SLOTS[s].n}에 장착</button></div>`;}
-  h+=`<div class="row"><button class="btn ghost" type="button" data-act="salv">분해 · 영혼석 +${SALV[it.rar]}</button></div>`;
- }else{h+=affLines(it,null)+`<div class="row"><button class="btn ghost" type="button" data-act="uneq" ${P.bag.length>=BAG?'disabled':''}>해제</button><button class="btn ghost" type="button" data-act="salv">분해 · 영혼석 +${SALV[it.rar]}</button></div>`;}
+  h+=`<div class="row"><button class="btn ghost" type="button" data-act="salv">분해 · 잿불 +${SALV[it.rar]}</button></div>`;
+ }else{h+=affLines(it,null)+`<div class="row"><button class="btn ghost" type="button" data-act="uneq" ${P.bag.length>=BAG?'disabled':''}>해제</button><button class="btn ghost" type="button" data-act="salv">분해 · 잿불 +${SALV[it.rar]}</button></div>`;}
  return h;
 }
 function renderGear(){
@@ -345,8 +345,8 @@ function renderSynth(){
   const sp=salvMode&&salvSel.includes(it);return`<button type="button" class="tile${pk||sp?' pick':''}${dim&&!pk&&!salvMode?' dim':''}" data-syn="${i}" style="color:${col};border-color:${col}66">${svgp(ITYPES[it.type].ic)}<span>${it.wt?WTYPES[it.wt].n:ITYPES[it.type].n}</span>${isBetter(it)?'<i class="up">▲</i>':''}</button>`;}).join('')||'<p class="sub">가방 · 비어 있음</p>';
  salvSel=salvSel.filter(i=>P.bag.includes(i));const cnt=r=>P.bag.filter(i=>i.rar===r).length;
  const batch=`<div class="sec"><h3>일괄 합성 · 같은 등급 3개씩 같은 부위 우선으로 한 번에 합성</h3><div class="row">${[...Array(TOPR).keys()].map(r=>`<button class="btn ghost" type="button" data-act="bsyn:${r}" ${cnt(r)<3?'disabled':''}><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> 전부 합성 (${cnt(r)}개)</button>`).join('')}<button class="btn" type="button" data-act="bsyn:all">연쇄 합성 (현재 막 최고 등급+1까지)</button></div>
- <h3>일괄 분해 · 등급 전부 또는 고른 아이템 전부</h3><div class="row">${[...Array(RN).keys()].map(r=>`<button class="btn ghost" type="button" data-act="bsalv:${r}" ${cnt(r)?'':'disabled'}><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> 전부 분해 (${cnt(r)}개 · 영혼석 ${cnt(r)*SALV[r]})</button>`).join('')}</div>
- <div class="row"><button class="btn ghost" type="button" data-act="salvMode" aria-pressed="${salvMode}">${salvMode?'분해 선택 모드 켜짐 — 가방에서 여러 개 고르기':'분해할 아이템 여러 개 고르기'}</button>${salvMode?`<button class="btn" type="button" data-act="salvSel" ${salvSel.length?'':'disabled'}>선택한 ${salvSel.length}개 분해 · 영혼석 ${salvSel.reduce((t,i)=>t+SALV[i.rar],0)}</button><button class="btn ghost" type="button" data-act="salvSelAll">전부 선택</button>`:''}</div>
+ <h3>일괄 분해 · 등급 전부 또는 고른 아이템 전부</h3><div class="row">${[...Array(RN).keys()].map(r=>`<button class="btn ghost" type="button" data-act="bsalv:${r}" ${cnt(r)?'':'disabled'}><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> 전부 분해 (${cnt(r)}개 · 잿불 ${cnt(r)*SALV[r]})</button>`).join('')}</div>
+ <div class="row"><button class="btn ghost" type="button" data-act="salvMode" aria-pressed="${salvMode}">${salvMode?'분해 선택 모드 켜짐 — 가방에서 여러 개 고르기':'분해할 아이템 여러 개 고르기'}</button>${salvMode?`<button class="btn" type="button" data-act="salvSel" ${salvSel.length?'':'disabled'}>선택한 ${salvSel.length}개 분해 · 잿불 ${salvSel.reduce((t,i)=>t+SALV[i.rar],0)}</button><button class="btn ghost" type="button" data-act="salvSelAll">전부 선택</button>`:''}</div>
  <p class="sub">${meta.set.syn.protect||meta.set.salv.protect?'「좋은 장비 보호」 켬 → ▲ 장비 · 일괄 처리 제외':''}</p></div>`;
  let prev='<p class="sub">같은 등급 3 → 위 등급 1 · 부위 = 첫 선택 · 아이템 레벨 +1 · 상한 = 현재 막 최고 등급 +2 · 어센틱 불가</p>';
  if(synSel.length){const f=synSel[0];prev=`<p>선택 ${synSel.length}/3 · <span style="color:${RARITY[f.rar].col}">${RARITY[f.rar].name}</span></p>`+synSel.map(i=>`<div class="a" style="color:${RARITY[i.rar].col}">${esc(i.name)} · ${ITYPES[i.type].n}</div>`).join('')+
@@ -359,9 +359,9 @@ function renderSynth(){
  <div class="tgs">${[...Array(TOPR).keys()].map(r=>tg('syn.rar.'+r,S1.rar[r],RARITY[r].name+' → '+RARITY[r+1].name)).join('')}</div>
  <div class="tgs">${grp('syn',S1)}${tg('syn.same',S1.same,'같은 부위끼리만')}${tg('syn.protect',S1.protect,'착용보다 좋은 장비 보호')}</div>
  <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-act="synNow">지금 조건대로 합성</button></div></div>
- <div class="sec"><h3>자동 분해 · 주운 즉시 조건에 맞으면 영혼석으로 분해</h3>
+ <div class="sec"><h3>자동 분해 · 주운 즉시 조건에 맞으면 잿불으로 분해</h3>
  <div class="tgs">${tg('salv.on',S2.on,S2.on?'자동 분해 켜짐':'자동 분해 꺼짐')}</div>
- <div class="tgs">${RARITY.map((R,i)=>tg('salv.rar.'+i,S2.rar[i],`${R.name} (영혼석 ${SALV[i]})`)).join('')}</div>
+ <div class="tgs">${RARITY.map((R,i)=>tg('salv.rar.'+i,S2.rar[i],`${R.name} (잿불 ${SALV[i]})`)).join('')}</div>
  <div class="tgs">${grp('salv',S2)}${tg('salv.protect',S2.protect,'착용보다 좋은 장비 보호')}</div>
  <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-act="salvNow">지금 조건대로 분해</button></div>
  <p class="sub" style="margin-top:10px">순서 · 1 합성 → 2 분해(합성 제외 등급) · 「좋은 장비 보호」 = 부위별 최고 1개 유지 · 변경 즉시 적용 · 다음 원정 유지</p></div>`;
@@ -438,7 +438,7 @@ function endRun(win,quit){
  state='over';hide('lvup');hide('pause');
  plog('run_end',{win:!!win,quit:!!quit,kills:S.kills,sec:Math.round(S.t),souls:gained,skills:Object.keys(P.weapons)});if(PLOG.cur)PLOG.cur.endK=(PLOG.cur.endK||0)+1;plogEndExtra(PLOG.cur);plogSave();if(!win)PLOG.cur=null;
  $('overTitle').textContent=win?'심연의 문 · 닫힘':quit?'원정 포기':'쓰러짐';
- $('overBody').innerHTML=`<p class="sub">${CLASSES[P.cls].name} · Lv.${P.lvl} · ${actInfo().name} · 처치 ${S.kills} · 원정 시간 ${Math.floor(S.t/60)}분 ${Math.floor(S.t%60)}초</p><p>획득 영혼석 <span class="soul">${gained}</span> <small style="color:#a39a8c">(수집 ${S.souls} + 처치 보너스 ${bonus}${meta.up.greed?` · 탐욕 +${meta.up.greed*10}%`:''})</small></p><p class="sub">최종 스킬 · ${Object.keys(P.weapons).map(id=>WEAPONS[id].name).join(', ')}</p>${dmgTable()}<p class="sub" id="plogSt"></p>${plogCanSend()?`<div id="fbBox" style="margin-top:8px"><p class="sub">이번 판은 어땠나요? (선택)</p><div class="row">${[1,2,3,4,5].map(n=>`<button class="btn ghost" data-fb="${n}" type="button" aria-label="별점 ${n}">${'★'.repeat(n)}</button>`).join('')}</div><div class="row"><input id="fbTxt" maxlength="100" placeholder="한 줄 의견 · 이름·연락처 금지" style="flex:1;min-width:200px;padding:8px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px"><button class="btn ghost" id="fbSend" type="button">의견 보내기</button></div></div>`:''}`;
+ $('overBody').innerHTML=`<p class="sub">${CLASSES[P.cls].name} · Lv.${P.lvl} · ${actInfo().name} · 처치 ${S.kills} · 원정 시간 ${Math.floor(S.t/60)}분 ${Math.floor(S.t%60)}초</p><p>획득 잿불 <span class="soul">${gained}</span> <small style="color:#a39a8c">(수집 ${S.souls} + 처치 보너스 ${bonus}${meta.up.greed?` · 탐욕 +${meta.up.greed*10}%`:''})</small></p><p class="sub">최종 스킬 · ${Object.keys(P.weapons).map(id=>WEAPONS[id].name).join(', ')}</p>${dmgTable()}<p class="sub" id="plogSt"></p>${plogCanSend()?`<div id="fbBox" style="margin-top:8px"><p class="sub">이번 판은 어땠나요? (선택)</p><div class="row">${[1,2,3,4,5].map(n=>`<button class="btn ghost" data-fb="${n}" type="button" aria-label="별점 ${n}">${'★'.repeat(n)}</button>`).join('')}</div><div class="row"><input id="fbTxt" maxlength="100" placeholder="한 줄 의견 · 이름·연락처 금지" style="flex:1;min-width:200px;padding:8px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px"><button class="btn ghost" id="fbSend" type="button">의견 보내기</button></div></div>`:''}`;
  const bank=()=>{meta.souls+=gained;saveMeta();};
  if(win){$('overBtns').innerHTML='<button class="btn" id="contBtn" type="button">심연으로 계속</button><button class="btn ghost" id="homeBtn" type="button">야영지로 귀환</button>';
   $('contBtn').onclick=()=>{hide('over');state='play';};$('homeBtn').onclick=()=>{bank();toMenu();};}
