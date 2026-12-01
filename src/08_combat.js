@@ -134,7 +134,7 @@ const wp=id=>{const L=wp0(id),m=wMul(id);if(m===1)return L;const C=P._wpc||(P._w
 const INST_K=['pools','strikes','torn','traps','turrets'],INST_MAX={pools:3,strikes:6,torn:2,traps:4,turrets:2},INST_TOT={pools:10,strikes:16};/* 착탄 후 생기는 장판은 전체 상한으로 */
 function instCap(id,L0){INST_K.forEach((k,i)=>{const A=S[k];for(let j=L0[i];j<A.length;j++)A[j].sid=id;let n=0;for(let j=A.length-1;j>=0;j--)if(A[j].sid===id&&A[j].look!=='fissure'&&++n>INST_MAX[k])A.splice(j,1);});}/* v0.10.28 균열은 0.05초 간격으로 곧바로 터지므로 스킬당 낙하 상한(6)에서 제외 — 11~16칸 중 6칸만 남던 문제 */
 function updateWeapons(dt){
- const st=P.stats;CUR_SRC=null;basicAttack(dt);
+ const st=P.stats;CUR_SRC=null;labTick(dt);basicAttack(dt);
  if(P.combo){const C=P.combo;C.t-=dt;if(C.t<=0){C.t=.09;C.n--;const tg=nearest(P.x,P.y,C.len+30);if(tg){const a=Math.atan2(tg.y-P.y,tg.x-P.x),half=C.arc/2;P.atkT=S.t;P.atkA=a;query(P.x,P.y,C.len+40,e=>{const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>C.len+e.r)return;const da=Math.abs(((Math.atan2(dy,dx)-a+Math.PI*3)%TAU)-Math.PI);if(da>half&&d>e.r+P.r)return;hit(e,C.dmg,{kb:C.kb,bleed:C.bleed?C.dmg*C.bleed:0});});S.fx.push({k:'slash',x:P.x,y:P.y,a:a+(C.n%2?.3:-.3),len:C.len,arc:C.arc,life:.16,max:.16,color:C.col});SFX('slash');}if(C.n<=0)P.combo=null;}}
  const A0=st.area;try{for(const id in P.weapons){CUR_SRC=id;st.area=A0*clsA(id);/* 스킬 모양별 직업 범위 */
   const w=WEAPONS[id],p=wp(id);
@@ -173,16 +173,16 @@ function updateWeapons(dt){
 function basicAttack(dt){
  const W=WTYPES[curWT()];if(!W||P.leap)return;const b=W.ba,st=P.stats;
  P.bt-=dt;if(P.bt>0)return;
- const it=P.gear.weapon,dm=b.dmg*(1+(it?it.il*.06:0));
+ const it=P.gear.weapon,dm=b.dmg*(1+(it?it.il*.06:0))*(LAB.aim?LAB.baMul:1);
  if(b.k==='melee'||b.k==='spin'){
-  const len=b.len*st.area,tg=nearest(P.x,P.y,len+30);if(!tg){P.bt=.08;return;}
-  P.bt=b.cd*st.cd;P.atkT=S.t;const a=P.atkA=Math.atan2(tg.y-P.y,tg.x-P.x);P.bc++;
+  const len=b.len*st.area,la=labAim(len+30),tg=la?1:nearest(P.x,P.y,len+30);if(la===0||!tg){P.bt=.08;return;}
+  P.bt=b.cd*st.cd;P.atkT=S.t;const a=P.atkA=la?la.a:Math.atan2(tg.y-P.y,tg.x-P.x);P.bc++;
   const heavy=b.heavy&&P.bc%b.heavy===0,mul=heavy?1.8:1,L=len*(heavy?1.25:1),arc=b.k==='spin'?TAU:b.arc*(heavy?1.3:1),half=arc/2;
   query(P.x,P.y,L+40,e=>{const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>L+e.r)return;if(arc<TAU){const da=Math.abs(((Math.atan2(dy,dx)-a+Math.PI*3)%TAU)-Math.PI);if(da>half&&d>e.r+P.r)return;}hit(e,dm*mul,{kb:b.kb*(heavy?1.5:1),bleed:b.bleed?dm*b.bleed:0});});
   S.fx.push({k:'slash',x:P.x,y:P.y,a,len:L,arc:b.k==='spin'?TAU*.96:arc,life:b.k==='spin'?.3:.22,max:b.k==='spin'?.3:.22,color:heavy?'#ffd080':b.k==='spin'?'#ff8a6a':'#f0e0d0'});
   if(heavy)S.shake=Math.min(12,S.shake+3);SFX(heavy?'heavy':'slash');return;}
- const tg=nearest(P.x,P.y,520);if(!tg){P.bt=.08;return;}
- P.bt=b.cd*st.cd;P.atkT=S.t;const a0=P.atkA=Math.atan2(tg.y-P.y,tg.x-P.x),n=b.n+(b.n>1?st.proj:0);
+ const la=labAim(520),tg=la?1:nearest(P.x,P.y,520);if(la===0||!tg){P.bt=.08;return;}
+ P.bt=b.cd*st.cd;P.atkT=S.t;const a0=P.atkA=la?la.a:Math.atan2(tg.y-P.y,tg.x-P.x),n=b.n+(b.n>1?st.proj:0);
  let col=CLASSES[P.cls].color,boom=b.boom||0,slow=0,zap=b.zap||0,snd=b.look==='arrow'?'arrow':b.look==='bolt'?'bolt':'magic';
  if(b.elem){P.el=(P.el+1)%3;if(P.el===0){col='#ff7a30';snd='fire';}else if(P.el===1){col='#9fe0ff';boom=0;slow=1.2;snd='ice';}else{col='#d0e0ff';boom=0;zap=10;snd='zap';}}
  for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*b.spread;S.proj.push({k:'shot',look:b.look,col,x:P.x,y:P.y,vx:Math.cos(a)*b.spd,vy:Math.sin(a)*b.spd,r:b.look==='orb'?10:5,dmg:dm,pierce:b.pierce,hit:new Set(),life:b.life||1.1,slow,boom:boom*st.area,zap,zr:(b.zr||70)*st.area,zt:0,home:b.home,basic:1});}

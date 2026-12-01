@@ -157,7 +157,7 @@ const SLOT=BALANCE.SLOT;/* v0.9.66 스킬 칸 6→8, 패시브 칸 6→8 · v0.9
 function makeChoices(){
  const sp=specials(),o=[],own=Object.keys(P.weapons),wc=own.length,pc=Object.keys(P.passives).length,cw=curWT();
  for(const id in WEAPONS){const w=WEAPONS[id];if(w.tier!=='base'||(w.cls&&w.cls!==P.cls))continue;const l=P.weapons[id]||0;
-  if(l>=w.max||(S.ban&&S.ban['w:'+id])||(!l&&wc>=SLOT.w)||own.some(k=>WEAPONS[k].tier!=='base'&&[].concat(WEAPONS[k].from).includes(id)))continue;
+  if(l>=w.max||(S.ban&&S.ban['w:'+id])||(!l&&wc>=labCap(SLOT.w))||own.some(k=>WEAPONS[k].tier!=='base'&&[].concat(WEAPONS[k].from).includes(id)))continue;
   let n=l?2:w.wt===cw?3:w.wt?0:(Math.random()<.4?1:0);for(let k=0;k<n;k++)o.push({k:'w',id,l:l+1});}
  for(const id in PASSIVES){const l=P.passives[id]||0;if(S.ban&&S.ban['p:'+id])continue;if(PASSIVES[id].cls&&PASSIVES[id].cls!==P.cls)continue;if(!l&&id.startsWith('ch_'))continue;/* v0.10.16 연계 패시브 보류: 새로 등장하지 않음(이미 가진 것은 유지) */if(PASSIVES[id].tag&&!l&&!hasTag(PASSIVES[id].tag))continue;if(l<pmax(id)&&(l||pc<SLOT.p))o.push({k:'p',id,l:l+1});}
  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
@@ -219,7 +219,7 @@ function ownedHtml(){const ws=Object.keys(P.weapons),ps=Object.keys(P.passives);
  const W1=ws.map(id=>{const w=WEAPONS[id],l=P.weapons[id],mx=w.max||1,mxd=l>=mx&&w.tier==='base',t=tagOf(id);return `<span class="ow${mxd?' max':''}${t?' hit':''}" style="${mxd||t?'':'color:'+w.col}">${esc(w.name)} Lv.${l}${w.tier==='base'?'/'+mx:''}${t}</span>`;}).join('')||'<span class="ow">없음</span>';
  const P1=ps.map(id=>{const t=tagOf(id);return `<span class="ow${t?' hit':''}">${esc(PASSIVES[id].name)} ${P.passives[id]}단계${t}</span>`;}).join('')||'<span class="ow">없음</span>';
  const sum=links.length?`<div class="lsum">${links.map(x=>{const c=S.choices[x.i],D=c.k==='w'?WEAPONS[c.id]:PASSIVES[c.id];return x.L.map(l=>{const o=WEAPONS[l.oid]||PASSIVES[l.oid];return `<b>${x.i+1}번 「${esc(D.name)}」</b> + 내 「${esc(o?o.name:'')}」 → ${l.f.tier==='fusion'?'융합':'진화'} ${NM(l.f,l.f.col)}`;}).join('<br>');}).join('<br>')}</div>`:`<div class="lsum dim">이번 카드 · 융합·진화 연결 없음</div>`;
- return `<div class="ohd"><b>내 스킬 ${ws.length}/${SLOT.w}</b> · 패시브 ${ps.length}/${SLOT.p}</div>${sum}<div class="orow">${W1}</div><div class="orow">${P1}</div>`;}
+ return `<div class="ohd"><b>내 스킬 ${ws.length}/${labCap(SLOT.w)}</b> · 패시브 ${ps.length}/${SLOT.p}</div>${sum}<div class="orow">${W1}</div><div class="orow">${P1}</div>`;}
 /* v0.9.91 '추천' 표시: 이번 카드 중 진화·융합 완성에 가장 가까워지는 카드 하나(남은 레벨업이 적을수록 우선) */
 function recPick(ch){let best=null;const wt=curWT();
  ch.forEach((c,i)=>{let need=null,txt='';
@@ -501,4 +501,4 @@ function frame(now){requestAnimationFrame(frame);const rawDt=(now-last)||16;cons
  const t1=performance.now();PERF.u=PERF.u*.9+(t1-t0)*.1;try{if(S)render();else renderMenuBg(dt);PERF.r=PERF.r*.9+(performance.now()-t1)*.1;}catch(e){logErr('render',e);try{hudSpace(false);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}}
 renderMenu();requestAnimationFrame(frame);
 document.addEventListener('click',e=>{if(e.target.closest('button'))SFX('ui');});
-window.__abyssHit=(e,d,src)=>{CUR_SRC=src;hit(e,d,{});CUR_SRC=null;};window.__abyssHurt=(d,sx,sy)=>{P.iframe=0;P.dashT=0;hurtPlayer(d,sx,sy);};window.__abyss={ITYPES,AFFIX,openStartPick,startPool,openLevel:()=>{S.pendingLv++;openLevel();},openAltar,pickAltar,openNpc,placeNpc,placeAltar,get chunks(){return chunks},joy,skillTags,wMul,hasTag,PASSIVES,ATL,PROPS,spawnNamed,bossPattern:(e,k)=>bossPattern(e,k,0,1),rollRarity,tierCap,quickEquip,makeChoices2:()=>makeChoices(),renderChoices,nextAct,spawnEnemy,spawnBoss,get S(){return S},get P(){return P},newRun,update,render,choose,useUlt,takeItem,genItem,equipFromBag,renderPause,renderGear,renderSkill,renderStat,makeChoices,updAmb,togglePause,PLOG,plogExport,dash,potion,get state(){return state},set state(v){state=v},WEAPONS};
+window.__abyssHit=(e,d,src)=>{CUR_SRC=src;hit(e,d,{});CUR_SRC=null;};window.__abyssHurt=(d,sx,sy)=>{P.iframe=0;P.dashT=0;hurtPlayer(d,sx,sy);};window.__abyss={LAB,labPanel,labSkill,ITYPES,AFFIX,openStartPick,startPool,openLevel:()=>{S.pendingLv++;openLevel();},openAltar,pickAltar,openNpc,placeNpc,placeAltar,get chunks(){return chunks},joy,skillTags,wMul,hasTag,PASSIVES,ATL,PROPS,spawnNamed,bossPattern:(e,k)=>bossPattern(e,k,0,1),rollRarity,tierCap,quickEquip,makeChoices2:()=>makeChoices(),renderChoices,nextAct,spawnEnemy,spawnBoss,get S(){return S},get P(){return P},newRun,update,render,choose,useUlt,takeItem,genItem,equipFromBag,renderPause,renderGear,renderSkill,renderStat,makeChoices,updAmb,togglePause,PLOG,plogExport,dash,potion,get state(){return state},set state(v){state=v},WEAPONS};
