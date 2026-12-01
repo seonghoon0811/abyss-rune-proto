@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>심연의 룬 프로토타입</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!--CSS-->
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="toasts"></div>
+<div id="tip"></div>
+<button id="betterBtn" type="button" aria-live="polite"></button>
+<div id="touch"><button id="tPot" type="button">물약</button><button id="tMenu" type="button">장비</button></div>
+
+<div class="ov on" id="menu"><div class="slab"><div id="verTag" style="position:absolute;right:14px;bottom:10px;font-size:11px;opacity:.55;letter-spacing:.5px">v1.00</div>
+  <h1>심연의 룬</h1>
+  <p class="sub">액션 로그라이크 × 서바이벌 · 20막 · 200스테이지 · 스킬 진화·융합 · 무기 계열 = 기본 공격·스킬 트리</p>
+  <div class="grid" id="classes"></div>
+  <h3>시작 무기 계열</h3><div class="grid" id="wtypes"></div>
+  <div class="row"><button class="btn" id="startBtn" type="button">원정 시작</button><span id="soulTxt"></span><button class="btn ghost" data-snd="music" type="button"></button><button class="btn ghost" data-snd="sfx" type="button"></button><button class="btn ghost" data-q type="button"></button><button class="btn ghost" data-fpsb type="button"></button><button class="btn ghost" data-bri type="button"></button><button class="btn ghost" data-fls type="button"></button><button class="btn ghost" data-num type="button"></button></div>
+  <div class="row" id="acctRow"></div>
+  <div class="sec"><h2>룬 제단</h2><p class="sub">잿불 → 영구 강화 · 다음 원정부터</p><div class="shop" id="shop"></div></div>
+  <p class="keys">이동 <kbd>WASD</kbd>·<kbd>방향키</kbd> · 대시 <kbd>Space</kbd> · 궁극기 <kbd>R</kbd> · 물약 <kbd>Q</kbd> · 장비창 <kbd>Tab</kbd>/<kbd>I</kbd> · 일시정지 <kbd>Esc</kbd> · 성능 표시 <kbd>F3</kbd> · 레벨업 <kbd>1</kbd>~<kbd>3</kbd> · 모바일 = 끌어서 이동 · 공격 = 자동</p>
+</div></div>
+
+<!-- v0.10.52 화면: 로그인 → 로비 → 모닥불 클래스 선택 → 잿불 야영지 -->
+<div class="scr" id="scrLogin"><div class="scrTitle"><div class="rpEyebrow">꺼진 태양의 시대</div><h1>심연의 룬</h1><div class="rpDiv"><i></i></div><div class="worldRow" id="loginLog"></div></div></div>
+<div class="scr" id="scrLobby">
+  <div class="lbTopBar"><div id="lbAcct"></div><button class="rbtn ghost" id="lbSetBtn" type="button"><span class="ico">⚙</span>설정</button></div>
+  <div class="lbTop"><div class="rpEyebrow">꺼진 태양의 시대</div><h1>심연의 룬</h1><div class="rpDiv"><i></i></div><div class="worldRow" id="lobbyLog"></div></div>
+  <div class="lbSlots"><div class="rpSecH"><span class="rpEyebrow">룬 방랑자</span><span class="keyHint" id="slotKeys"></span></div><div class="slotRow" id="slotRow"></div></div>
+  <span class="lbVer" id="lbVer"></span>
+</div>
+<div class="ov" id="setOv"><div class="slab setSlab">
+  <h2>⚙ 설정</h2>
+  <div class="setGrp"><h3><span class="rtNo">1</span>소리</h3><div class="row"><button class="btn ghost" data-snd="music" type="button"></button><button class="btn ghost" data-snd="sfx" type="button"></button></div></div>
+  <div class="setGrp"><h3><span class="rtNo">2</span>화면</h3><div class="row"><button class="btn ghost" data-q type="button"></button><button class="btn ghost" data-bri type="button"></button></div></div>
+  <div class="setGrp"><h3><span class="rtNo">3</span>타격감</h3><div class="row"><button class="btn ghost" data-efa type="button"></button><button class="btn ghost" data-shk type="button"></button><button class="btn ghost" data-hst type="button"></button></div></div>
+  <div class="setGrp"><h3><span class="rtNo">4</span>조작</h3><div class="keyGrid"><span><kbd>WASD</kbd>이동</span><span><kbd>Space</kbd>대시</span><span><kbd>R</kbd>궁극기</span><span><kbd>Q</kbd>물약</span><span><kbd>Tab</kbd>장비창</span><span><kbd>Esc</kbd>일시정지</span><span><kbd>E</kbd>야영지 상호작용</span><span><kbd>F3</kbd>성능 표시</span></div></div>
+  <div class="row"><button class="btn" id="setClose" type="button">닫기 <kbd>Esc</kbd></button></div>
+</div></div>
+<div class="ov" id="slotOv"><div class="slab" style="width:min(460px,100%)">
+  <h2 id="slotAskT"></h2><div id="slotAskB"></div>
+  <div class="row"><button class="btn warn" id="slotAskGo" type="button"></button><button class="btn ghost" id="slotAskNo" type="button">취소 <kbd>Esc</kbd></button></div>
+</div></div>
+<div class="scr" id="scrSelect"><div class="selTitle"><div class="rpEyebrow">모닥불</div><h2>누가 내려갈 것인가</h2><div class="rpDiv"><i></i></div></div>
+ <div class="selArt rp" id="selArt"><div class="cap" id="selArtCap"></div></div>
+ <div class="selPanel rp">
+  <div class="selTabs" id="selTabs"></div>
+  <div id="selSlot" class="rpEyebrow"></div>
+  <div class="selHead"><div><h2 id="selName"></h2><div class="rpEyebrow" id="selOrg"></div><p class="selQuote" id="selQuote"></p></div></div>
+  <div class="rpDiv"><i></i></div>
+  <div class="selStats" id="selStat"></div>
+  <ul class="selTraits" id="selDesc"></ul>
+  <div class="rpDiv"><i></i></div>
+  <div class="selRow"><span class="rpEyebrow">성별</span><div class="seg" id="selGen"></div></div>
+  <div class="rpEyebrow selLbl">무기</div><div class="selWT" id="selWT"></div>
+  <div class="selFoot"><button class="rbtn" id="selGo" type="button">확정<kbd>Enter</kbd></button><button class="rbtn ghost" id="selBack" type="button">뒤로<kbd>Esc</kbd></button></div>
+ </div></div>
+<div class="scr" id="scrCamp"><div class="campHud"><b>잿불 야영지</b><span id="campStage"></span><span id="campWho"></span><span id="campEmber"></span></div>
+  <div class="campTop"><button class="btn ghost" id="campLobby" type="button">로비</button></div>
+  <p class="campHint" id="campHint"><kbd>WASD</kbd> 이동 · <kbd>E</kbd> 상호작용 · <kbd>클릭</kbd> 이동 · <kbd>Esc</kbd> 로비</p></div>
+<div class="ov" id="campPanel"><div class="slab" style="width:min(880px,100%)">
+  <h2 id="campPTitle"></h2><div id="campPSub"></div>
+  <div id="campPTorch"></div>
+  <div id="campPStairs"><p id="campGoTxt"></p><div class="row"><button class="btn" id="campGo" type="button">지상으로 출발 <kbd>Enter</kbd></button></div></div>
+  <div class="row"><button class="btn ghost" id="campClose" type="button">닫기 <kbd>Esc</kbd></button></div>
+</div></div>
+<div class="ov" id="acctOv"><div class="slab" style="width:min(460px,100%)">
+  <h2>로그인</h2>
+  <div id="acctP_login"><div class="tagRow"><span class="tg"><em>저장</em>계정</span><span class="tg"><em>이어하기</em>모든 기기</span></div>
+   <div class="row"><input id="acctUid" type="text" maxlength="64" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디" aria-label="아이디" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div><div class="row"><input id="acctPw" type="password" maxlength="64" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="비밀번호" aria-label="비밀번호" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div>
+   <div class="row"><button class="btn" id="acctGo" type="button">로그인</button><button class="btn ghost acctCancel" type="button">취소</button></div>
+   <div class="row"><button class="btn ghost" data-acctp="sign" type="button">가입 신청</button><button class="btn ghost" data-acctp="code" type="button">초대 코드</button></div></div>
+  <div id="acctP_sign" style="display:none"><div class="tagRow"><span class="tg"><em>1</em>신청</span><span class="tg"><em>2</em>운영자 승인</span><span class="tg"><em>3</em>로그인</span><span class="tg warn">실명·연락처 금지</span></div>
+   <div class="row"><input id="acctSUid" type="text" maxlength="64" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디 (영문 소문자·숫자·_ 4~16자)" aria-label="아이디 (영문 소문자·숫자·_ 4~16자)" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div>
+   <div class="row"><input id="acctSPw" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="비밀번호 (6자 이상)" aria-label="비밀번호 (6자 이상)" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div>
+   <div class="row"><input id="acctSPw2" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="비밀번호 확인" aria-label="비밀번호 확인" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div>
+   <div class="row"><input id="acctSNick" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="닉네임 (1~12자)" aria-label="닉네임 (1~12자)" maxlength="12" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 15px 'Noto Sans KR',sans-serif"></div>
+   <div class="tagRow"><span class="tg"><em>비밀번호</em>다른 사이트와 다르게</span><span class="tg"><em>저장</em>해시 · 운영자 열람 불가</span><span class="tg"><em>분실</em>운영자 초기화</span></div>
+   <div class="row"><button class="btn" id="acctSignGo" type="button">가입 신청</button><button class="btn ghost" data-acctp="login" type="button">로그인으로</button></div></div>
+  <div id="acctP_code" style="display:none"><div class="tagRow"><span class="tg"><em>입력</em>초대 코드</span></div>
+   <div class="row"><input id="acctCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: RUNE-ABCD-2345" aria-label="예: RUNE-ABCD-2345" style="width:100%;padding:10px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px;font:600 16px monospace;letter-spacing:1px"></div>
+   <div class="row"><button class="btn" id="acctCodeGo" type="button">로그인</button><button class="btn ghost" data-acctp="login" type="button">아이디로 로그인</button></div></div>
+  <p class="sub" id="acctMsg" aria-live="polite"></p>
+  <div class="row" id="acctLocalRow"><button class="btn ghost" id="acctLocal" type="button" style="display:none">로컬 테스트 · 기록 없음</button></div>
+  <div id="acctImp" style="display:none"><p id="acctImpTxt"></p><div class="row"><button class="btn" id="acctKeep" type="button">가져가기</button><button class="btn ghost" id="acctNew" type="button">처음부터 시작</button></div></div>
+</div></div>
+<div class="ov" id="altarOv"><div class="slab">
+  <h2 id="altarTitle">선택의 제단</h2><p class="sub" id="altarSub">1택 · 효과 = 이번 막 · 회복·보물 = 즉시</p>
+  <div class="grid" id="altarCh"></div>
+  <div class="row"><button class="btn ghost" id="altarSkip" type="button">지나치기</button></div>
+</div></div>
+<div class="ov" id="lvup"><div class="slab">
+  <h2 id="lvTitle">레벨 업</h2><p class="sub" id="lvStartSub" style="display:none">첫 스킬 · 1택 · 새로고침 = 운명의 룬 횟수</p><p class="sub" id="lvSub">1택 · 스킬 12칸 · 패시브 12칸 <b>진화</b> = 스킬을 Lv.8까지 올리고 지정 패시브가 있으면 더 강한 스킬로 바뀜 · <b>융합</b> = 두 스킬 Lv.5+ → 융합 · 칸 +1 · 금색 카드</p>
+  <div class="grid" id="choices"></div>
+  <div class="row"><button class="btn ghost" id="rerollBtn" type="button">새로고침</button><button class="btn ghost" id="skipBtn" type="button">건너뛰기 · 체력 15% 회복</button><button class="btn ghost" id="banBtn" type="button" title="카드 하나를 이번 판에서 빼기 (X)">배제</button></div>
+  <div id="owned" class="owned"></div>
+</div></div>
+
+<div class="ov" id="pause"><div class="slab">
+  <div class="phead"><button class="btn" id="resumeBtn" type="button">▶ 계속하기</button><div class="tabs" id="tabs"><button class="btn ghost" data-tab="gear" type="button">장비</button><button class="btn ghost" data-tab="skill" type="button">스킬·진화·융합</button><button class="btn ghost" data-tab="dict" type="button">스킬 사전</button><button class="btn ghost" data-tab="synth" type="button">합성·분해</button><button class="btn ghost" data-tab="stat" type="button">능력치</button><button class="btn ghost" data-tab="codex" type="button">장비도감</button><button class="btn ghost" data-tab="set" type="button">⚙ 설정</button></div><button class="btn quit" id="quitTop" type="button" title="이번 원정을 끝내고 결과 화면으로 (두 번 눌러 확인)">원정 포기</button></div>
+  <div id="pauseBody"></div>
+</div></div>
+
+<div class="ov" id="over"><div class="slab">
+  <h2 id="overTitle"></h2><div id="overBody"></div><div class="row" id="overBtns"></div>
+</div></div>
+
+<!--JS-->
+
+</body>
+</html>
