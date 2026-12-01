@@ -170,7 +170,7 @@ class SelectScreen extends Screen{
   $('selStat').innerHTML=CLASS_STAT[selCls].map(([n,v])=>`<div class="stRow"><span>${n}</span><span class="stPips">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span><b></b></div>`).join('')+`<div class="stRow"><span>체력</span><span></span><b>${c.hp}</b></div><div class="stRow"><span>이동기</span><span></span><b>${DASH[selCls].n}</b></div>`;
   $('selDesc').innerHTML=L.tags.map(([k,v])=>`<li class="${k==='+'?'p':'n'}"><em>${k==='+'?'+':'−'}</em>${escH(v)}</li>`).join('');
   $('selGen').innerHTML=[['m','남'],['f','여']].map(([k,n])=>`<button type="button" class="${k===gen?'on':''}" data-gen="${k}">${n}</button>`).join('');
-  $('selWT').innerHTML=CLS_WT[selCls].map(x=>{const W=WTYPES[x],u=ultInfo(x);return`<button type="button" class="wcard${x===selWT?' sel':''}" data-swt="${x}">${svg(x,x===selWT?'#f0d49a':'#9b907f','transparent')}<b>${W.n}</b><small>${W.ba.n}</small><small class="u">${u.n}</small></button>`;}).join('');}
+  $('selWT').innerHTML=CLS_WT[selCls].map(x=>{const W=WTYPES[x],u=ultInfo(x);return`<button type="button" class="wcard${x===selWT?' sel':''}" data-swt="${x}">${svg(x,x===selWT?'#f0d49a':'#9b907f','transparent')}<b>${W.n}</b><small>${W.ba.nm}</small><small class="u">${u.n}</small></button>`;}).join('');}
  confirm(){selSave();if(SLOT_UI.pending>=0)slotCreate();else saveMeta();SFX('ui');Screens.go('camp',{from:'select'});}
  key(e){const i=CLS_ORDER.indexOf(selCls);
   if(/^Digit[1-3]$/.test(e.code)){this.setCls(CLS_ORDER[+e.code.slice(5)-1]);return true;}

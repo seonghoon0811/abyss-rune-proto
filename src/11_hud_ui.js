@@ -137,7 +137,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(
 function renderMenu(){
  sndLabels();
  $('classes').innerHTML=Object.entries(CLASSES).map(([id,c])=>`<button type="button" class="card${id===selCls?' sel':''}" data-cls="${id}">${svg(c.w,c.color,'rgba(255,255,255,.05)')}<b style="color:${c.color}">${c.name}</b><small>${c.desc}</small><small>무기 계열 · ${CLS_WT[id].map(x=>WTYPES[x].n).join(' · ')} · 체력 ${c.hp}</small><small style="color:#8fb8ff">이동기 · ${DASH[id].n} — ${DASH[id].d}</small><small style="color:#ffd24a">궁극기 · 무기마다 다름(${CLS_WT[id].map(x=>ultInfo(x).n).join(' · ')})</small></button>`).join('');
- $('wtypes').innerHTML=CLS_WT[selCls].map(x=>{const W=WTYPES[x],st=WEAPONS[W.start];return`<button type="button" class="card${x===selWT?' sel':''}" data-wt="${x}">${svg(x,CLASSES[selCls].color,'rgba(255,255,255,.05)')}<b>${W.n}</b><small>기본 공격 · ${W.ba.n} — ${W.ba.d}</small><small>계열 효과 · ${W.bonus}</small><small style="color:#ffd24a">시작 스킬 · 원정을 시작하면 ${startPool(x).length}개 중 3개를 보고 하나 선택</small><small style="color:#ffb020">궁극기 · ${ultInfo(x).n} — ${ultInfo(x).d}</small><small style="color:#a39a8c">${wtTree(x).map(w=>w.name).join(' · ')}</small></button>`;}).join('');
+ $('wtypes').innerHTML=CLS_WT[selCls].map(x=>{const W=WTYPES[x],st=WEAPONS[W.start];return`<button type="button" class="card${x===selWT?' sel':''}" data-wt="${x}">${svg(x,CLASSES[selCls].color,'rgba(255,255,255,.05)')}<b>${W.n}</b><small>기본 공격 · ${W.ba.nm} — ${W.ba.d}</small><small>계열 효과 · ${W.bonus}</small><small style="color:#ffd24a">시작 스킬 · 원정을 시작하면 ${startPool(x).length}개 중 3개를 보고 하나 선택</small><small style="color:#ffb020">궁극기 · ${ultInfo(x).n} — ${ultInfo(x).d}</small><small style="color:#a39a8c">${wtTree(x).map(w=>w.name).join(' · ')}</small></button>`;}).join('');
  $('soulTxt').innerHTML=`보유 잿불 <span class="soul">${meta.souls}</span>`;
  $('shop').innerHTML=META.map(m=>{const l=meta.up[m.id],c=m.cost(l),mx=l>=m.max;return`<div class="card"><div><b>${m.name} <span class="tag">${l}/${m.max}</span></b><small>${m.desc}</small></div><button type="button" class="btn ghost" data-buy="${m.id}" ${mx||meta.souls<c?'disabled':''}>${mx?'최대':c+' 잿불'}</button></div>`;}).join('');
 }
@@ -285,7 +285,7 @@ function renderDetail(){
  const it=sel.k==='g'?P.gear[sel.v]:P.bag[sel.v];if(!it){sel=null;return renderDetail();}
  const R=RARITY[it.rar],T=ITYPES[it.type];
  let h=`<b style="color:${R.col};font-size:18px">${esc(it.name)}</b><p class="sub" style="margin:2px 0 10px">${R.name} · ${T.g} · ${it.wt?WTYPES[it.wt].n:T.n} (${esc(it.base)}) · 아이템 레벨 ${it.il}</p>`;
- if(it.wt){const W=WTYPES[it.wt];h+=`<div class="a" style="color:#ffd24a">모든 피해 +${Math.round(Math.min(WEAP_IL.cap,it.il*WEAP_IL.k)*100)}% (아이템 레벨 ${it.il})${sel.k==='b'&&P.gear.weapon?` <span class="${it.il>P.gear.weapon.il?'plus':it.il<P.gear.weapon.il?'minus':''}">· 지금 무기 +${Math.round(Math.min(WEAP_IL.cap,P.gear.weapon.il*WEAP_IL.k)*100)}%</span>`:''}</div><div class="a" style="color:#ffd24a">기본 공격 · ${W.ba.n} — ${W.ba.d} · 기본 공격 피해 +${Math.round(it.il*6)}%</div><div class="a">계열 효과 · ${W.bonus}</div><div class="a" style="color:#a39a8c">스킬 트리 · ${wtTree(it.wt).map(w=>w.name).join(' · ')}</div>`;}
+ if(it.wt){const W=WTYPES[it.wt];h+=`<div class="a" style="color:#ffd24a">모든 피해 +${Math.round(Math.min(WEAP_IL.cap,it.il*WEAP_IL.k)*100)}% (아이템 레벨 ${it.il})${sel.k==='b'&&P.gear.weapon?` <span class="${it.il>P.gear.weapon.il?'plus':it.il<P.gear.weapon.il?'minus':''}">· 지금 무기 +${Math.round(Math.min(WEAP_IL.cap,P.gear.weapon.il*WEAP_IL.k)*100)}%</span>`:''}</div><div class="a" style="color:#ffd24a">기본 공격 · ${W.ba.nm} — ${W.ba.d} · 기본 공격 피해 +${Math.round(it.il*6)}%</div><div class="a">계열 효과 · ${W.bonus}</div><div class="a" style="color:#a39a8c">스킬 트리 · ${wtTree(it.wt).map(w=>w.name).join(' · ')}</div>`;}
  if(sel.k==='b'){
   for(const s of T.slots){const cur=P.gear[s],dp=it.power-(cur?cur.power:0);h+=`<h3>${SLOTS[s].n} ${cur?`· 장착 중 <span style="color:${RARITY[cur.rar].col}">${esc(cur.name)}</span>`:'· 비어 있음'}</h3><div class="a" style="color:#a39a8c">장비 점수 ${cur?cur.power.toFixed(1)+' → ':''}${it.power.toFixed(1)} ${cur?`<span class="${dp>0?'plus':'minus'}">(${dp>0?'▲':'▼'}${Math.abs(dp).toFixed(1)})</span>`:''}${cur?' · '+Object.keys(GEAR_W.cat).map(k=>{const W=gearW(),x=itemScore(cur,W,k),y=itemScore(it,W,k),d2=y-x;return `${({atk:'공격',def:'생존',util:'편의'})[k]} ${Math.abs(d2)<.05?'=':`<span class="${d2>0?'plus':'minus'}">${d2>0?'▲':'▼'}${Math.abs(d2).toFixed(1)}</span>`}`;}).join(' · '):''}</div>${affLines(it,cur)}<div class="row" style="margin-top:8px"><button class="btn" type="button" data-act="eq:${s}">${SLOTS[s].n}에 장착</button></div>`;}
   h+=`<div class="row"><button class="btn ghost" type="button" data-act="salv">분해 · 잿불 +${SALV[it.rar]}</button></div>`;
@@ -314,7 +314,7 @@ function renderSkill(){
  const fus=Object.values(WEAPONS).filter(w=>w.tier==='fusion'&&(w.wt?w.wt===cw:(w.from||[]).every(f=>mine(WEAPONS[f])))).sort((a,b)=>fusionInfo(a).need-fusionInfo(b).need).map(w=>{const done=!!P.weapons[w.id],fi=fusionInfo(w),ready=!done&&fi.need===0;
   return`<div class="card${ready?' gold':''}"><b style="color:${w.col}">${w.name}${done?' · 보유':ready?' · 지금 선택 가능':''}</b>${w.from.map(f=>lvBar(P.weapons[f]||0,FUSE_LV)).join('')}<small>${fusionSentence(w)}</small></div>`;}).join('')||'<p class="sub">융합 · 없음</p>';
  return`<h3>보유 스킬</h3><div class="recipes">${own}</div><h3>보유 패시브</h3><div class="recipes">${pas}</div>
- <h3>장착 무기 · ${W.n} — 기본 공격 「${W.ba.n}」 ${W.ba.d} · ${W.bonus}</h3><div class="recipes">${tree}</div>
+ <h3>장착 무기 · ${W.n} — 기본 공격 「${W.ba.nm}」 ${W.ba.d} · ${W.bonus}</h3><div class="recipes">${tree}</div>
  <h3>진화 — 가진 스킬부터 · 막대는 지금 레벨</h3><div class="recipes">${evo}</div>
  <h3>융합 로드맵 — 완성에 가까운 순서 · 막대는 재료 두 스킬의 지금 레벨</h3><div class="recipes">${fus}</div>
  <p class="sub">다른 직업·무기 계열 → 「스킬 사전」 탭</p>`;
@@ -424,7 +424,7 @@ $('pauseBody').addEventListener('click',e=>{const qb=e.target.closest('#quitBtn'
  const lc=e.target.closest('#logClr');if(lc){if(lc.dataset.arm){plogClear();toast('플레이 기록 · 삭제');renderPause();}else{lc.dataset.arm='1';lc.textContent='한 번 더 = 삭제';}}});
 
 /* v0.10.41 결과 화면 스킬별 피해량(상위 8개): 막대·총 피해·비율. 기본 공격·궁극기 포함 */
-const dmgName=k=>k==='__ba'?'기본 공격 · '+WTYPES[P.wtype].ba.n:k==='__ult'?'궁극기 · '+ultInfo().n:(WEAPONS[k]?WEAPONS[k].name:k);
+const dmgName=k=>k==='__ba'?'기본 공격 · '+WTYPES[P.wtype].ba.nm:k==='__ult'?'궁극기 · '+ultInfo().n:(WEAPONS[k]?WEAPONS[k].name:k);
 const dmgCol=k=>k==='__ba'?'#c8bca8':k==='__ult'?'#ffd24a':(WEAPONS[k]?WEAPONS[k].col:'#aaa');
 function dmgList(){const M=S.dmgBy||{},tot=Object.values(M).reduce((a,b)=>a+b,0)||1;return Object.entries(M).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,p:v/tot}));}
 const fmtK=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':String(Math.round(v));
