@@ -66,8 +66,8 @@ const Screens={map:{},cur:null,
 /* 타이틀 배경(로그인·로비 공용): 잿빛 하늘, 무너진 성채, 저 멀리 심연 가장자리의 야영지 불빛 */
 /* v0.10.63 반실사 배경(컨셉 시안 파이프라인 · ComfyUI SDXL, AI 사용 기록): 그림이 없으면 코드 그림으로 대신함 */
 const UIIMG={};function uiImg(n){let a=UIIMG[n];if(!a){a=UIIMG[n]={img:new Image(),ok:false};a.img.onload=()=>{a.ok=true;};a.img.src='spr/'+n+'.webp';}return a.ok?a.img:null;}
-function drawPlace(g,img,w,h,ix,iy,sx,sy,zoom){/* 그림 속 점(ix,iy: 0~1)을 화면 (sx,sy)에 오게, 화면을 다 덮게 놓음 */
- const s=Math.max(w/img.width,h/img.height)*(zoom||1),dw=img.width*s,dh=img.height*s;let ox=sx-ix*dw,oy=sy-iy*dh;ox=Math.min(0,Math.max(w-dw,ox));oy=Math.min(0,Math.max(h-dh,oy));
+function drawPlace(g,img,w,h,ix,iy,sx,sy,zoom,free){/* 그림 속 점(ix,iy: 0~1)을 화면 (sx,sy)에 오게, 화면을 다 덮게 놓음 */
+ const s=Math.max(w/img.width,h/img.height)*(zoom||1),dw=img.width*s,dh=img.height*s;let ox=sx-ix*dw,oy=sy-iy*dh;if(free){g.fillStyle='#050404';g.fillRect(0,0,w,h);}else{ox=Math.min(0,Math.max(w-dw,ox));oy=Math.min(0,Math.max(h-dh,oy));}
  g.drawImage(img,ox,oy,dw,dh);return{s,ox,oy,dw,dh};}
 /* v1.00 움직이는 안개: 부드러운 덩어리 여러 장을 천천히 흘림 */
 const FOG=[];function drawFog(g,w,h,t,m){const F=flmSpr();if(!FOG.length)for(let i=0;i<14;i++)FOG.push([Math.random(),.45+Math.random()*.5,.18+Math.random()*.25,.004+Math.random()*.008,Math.random()*9]);
@@ -159,14 +159,13 @@ function fireLight(g,x,y,R,t,seed,a){g.save();g.globalCompositeOperation='lighte
  gr.addColorStop(0,`rgba(255,170,80,${(a||.28)*f})`);gr.addColorStop(.4,`rgba(232,110,40,${(a||.28)*.45})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R*1.2,y-R*1.2,R*2.4,R*2.4);g.restore();}
 const CLASS_STAT={warrior:[['생존',5],['범위',2],['기동',3]],ranger:[['생존',2],['범위',3],['기동',5]],mage:[['생존',2],['범위',5],['기동',3]]};
 class SelectScreen extends Screen{
- constructor(){super('select','scrSelect');}
+ constructor(){super('select','scrSelect');this.pos={};this.hit=[];}
  enter(){super.enter();this.render();}
  setCls(c){if(!CLASSES[c])return;if(selCls!==c){selCls=c;selWT=CLS_WT[c].includes(meta.set.wt)?meta.set.wt:CLS_WT[c][0];this.pick=this.t;}this.render();}
  render(){const c=CLASSES[selCls],L=CLASS_LORE[selCls],gen=meta.set.gen[selCls]||'m';
   $('selTabs').innerHTML=CLS_ORDER.map((k,i)=>`<button type="button" class="ctab${k===selCls?' on':''}" data-scls="${k}"><b>${['Ⅰ','Ⅱ','Ⅲ'][i]}</b>${CLASSES[k].name}</button>`).join('');
   $('selSlot').textContent=SLOT_UI.pending>=0?`슬롯 ${SLOT_UI.pending+1} · 새 룬 방랑자`:meta.slot>=0?`슬롯 ${meta.slot+1} · 룬 방랑자 바꾸기`:'';
   $('selName').textContent=c.name;$('selOrg').textContent=L.org;$('selQuote').textContent=`“${L.q}”`;
-  $('selCards').innerHTML=CLS_ORDER.map((k,i)=>{const gk=meta.set.gen[k]||'m';return`<button type="button" class="pcard${k===selCls?' on':''}" data-scls="${k}" style="background-image:url(spr/port_${k}_${gk}.webp)"><span class="pkey">${i+1}</span><span class="pinfo"><b>${CLASSES[k].name}</b><small>${CLASS_LORE[k].org}</small></span></button>`;}).join('');
   $('selStat').innerHTML=CLASS_STAT[selCls].map(([n,v])=>`<div class="stRow"><span>${n}</span><span class="stPips">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span><b></b></div>`).join('')+`<div class="stRow"><span>체력</span><span></span><b>${c.hp}</b></div><div class="stRow"><span>이동기</span><span></span><b>${DASH[selCls].n}</b></div>`;
   $('selDesc').innerHTML=L.tags.map(([k,v])=>`<li class="${k==='+'?'p':'n'}"><em>${k==='+'?'+':'−'}</em>${escH(v)}</li>`).join('');
   $('selGen').innerHTML=[['m','남'],['f','여']].map(([k,n])=>`<button type="button" class="${k===gen?'on':''}" data-gen="${k}">${n}</button>`).join('');
@@ -178,14 +177,36 @@ class SelectScreen extends Screen{
   if(e.code==='ArrowRight'||e.code==='KeyD'){this.setCls(CLS_ORDER[(i+1)%3]);return true;}
   if(e.code==='Enter'){this.confirm();return true;}if(e.code==='Escape'){this.back();return true;}return false;}
  back(){if(SLOT_UI.pending<0&&meta.slot>=0&&meta.slots[meta.slot]){selCls=meta.slots[meta.slot].cls;selWT=meta.slots[meta.slot].wt;Screens.go('camp');}else Screens.go('lobby');}
+ pointer(x,y){for(const b of this.hit)if(x>b.x-b.w/2&&x<b.x+b.w/2&&y>b.y-b.h&&y<b.y){this.setCls(b.cls);return true;}return false;}
  draw(g,w,h,dt){const t=this.t,wide=w>900,L=BALANCE.UI_ART.select,img=uiImg('ui_select');
-  /* v1.03 배경: 어두운 모닥불 + 실시간 불. 인물은 초상 카드(DOM)가 맡음 */
-  if(img)drawPlace(g,img,w,h,L.fire[0],L.fire[1],w*L.at[0],h*L.at[1],L.zoom);else{g.fillStyle='#120f0f';g.fillRect(0,0,w,h);}
-  g.fillStyle=`rgba(6,4,4,${L.dim})`;g.fillRect(0,0,w,h);
-  /* 실시간 불: 화면 아래(초상 발치)에서 타오름 — 움직이는 빛은 코드가 그림(아트 규칙 8-4) */
-  const fx=wide?w*L.flameAt[0]:w*.5,fy=h*L.flameAt[1],fH=h*L.flameH;
-  fireLight(g,fx,fy-fH*.5,fH*4.6,t,1,.34);drawFlame(g,fx,fy,fH,t,1,L.flameW);drawFlame(g,fx-fH*.5,fy+fH*.1,fH*.62,t,7,L.flameW);drawFlame(g,fx+fH*.55,fy+fH*.12,fH*.7,t,13,L.flameW);scEmbers(g,w,h,dt,fx,fy-fH*.6,fH*2.6);
-  const v=g.createRadialGradient(fx,fy,Math.min(w,h)*.35,fx,fy,Math.max(w,h)*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,w,h);}
+  /* v1.05 모닥불 뒤에 세 룬 방랑자가 둥글게 서 있음. 배경 = 그림, 불·빛 = 코드(아트 규칙 8-4) */
+  const fxS=wide?w*L.at[0]:w*.5,fyS=wide?h*L.at[1]:h*.4,zoom=wide?L.zoom:L.zoomM;let fx=fxS,fy=fyS,ps=1;
+  if(img){const m=drawPlace(g,img,w,h,L.fire[0],L.fire[1],fxS,fyS,zoom,1);fx=m.ox+L.fire[0]*m.dw;fy=m.oy+L.fire[1]*m.dh;ps=m.s;
+   /* 그림 가장자리(위·옆)를 어둠으로 녹임 */
+   const e=g.createLinearGradient(0,m.oy,0,m.oy+m.dh*.22);e.addColorStop(0,'#050404');e.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e;g.fillRect(0,m.oy-1,w,m.dh*.22+1);
+   for(const [x0,x1] of [[m.ox,m.ox+m.dw*.12],[m.ox+m.dw,m.ox+m.dw*.88]]){const e2=g.createLinearGradient(x0,0,x1,0);e2.addColorStop(0,'#050404');e2.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e2;g.fillRect(Math.min(x0,x1)-1,0,Math.abs(x1-x0)+2,h);}
+  }else{g.fillStyle='#120f0f';g.fillRect(0,0,w,h);}
+  const fH=L.flameH*ps,H0=wide?Math.min(h*L.charH,L.charMax):h*L.charHM,dx=wide?Math.min(w*L.dx,H0*.72):w*.3,fl=.9+.1*Math.sin(t*9.1)*Math.sin(t*5.3+1);
+  fireLight(g,fx,fy-fH*.3,fH*5,t,1,.3);
+  /* 가운데는 불 바로 뒤(가장 안쪽), 양옆은 반 걸음 앞 → 둥근 배치 */
+  const list=CLS_ORDER.map((k,i)=>({k,i,sel:k===selCls,x:fx+(i-1)*dx,y:fy-(i===1?L.feetMid:L.feetSide)*ps}));this.hit=[];
+  list.sort((a,b)=>a.y-b.y);
+  for(const c of list){const p=this.pos[c.k]||(this.pos[c.k]={k:c.sel?1:0});p.k+=((c.sel?1:0)-p.k)*Math.min(1,dt*7);
+   const H=H0*(1+.05*p.k),gk=meta.set.gen[c.k]||'m',im=uiImg(`full_${c.k}_${gk}`);
+   g.save();g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.ellipse(c.x,c.y,H*.2,H*.035,0,0,TAU);g.fill();
+   if(p.k>.02){g.globalAlpha=p.k*.8;g.strokeStyle='#e8b062';g.lineWidth=1.5;g.beginPath();g.ellipse(c.x,c.y,H*.24,H*.045,0,0,TAU);g.stroke();g.globalAlpha=1;}
+   const br=(.62+.38*p.k)*(.94+.06*fl);g.filter=`brightness(${br.toFixed(3)}) saturate(${(.7+.3*p.k).toFixed(2)})`;g.imageSmoothingQuality='high';
+   if(im){const W=H*im.width/im.height;g.drawImage(im,c.x-W/2,c.y-H*.985,W,H);}else if(!scChar(g,c.k,'idle',0,Math.PI/2,c.x,c.y,H*.9,1)){g.fillStyle='#4a4038';g.fillRect(c.x-H*.08,c.y-H*.8,H*.16,H*.8);}
+   g.filter='none';g.restore();
+   /* 이름표: 머리 위 */
+   const ny=c.y-H*1.03,fs=Math.round(Math.max(14,H*.052));g.textAlign='center';g.textBaseline='alphabetic';g.font=`800 ${fs}px "Nanum Myeongjo",serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.9)';
+   const nm=CLASSES[c.k].name;g.strokeText(nm,c.x+fs*.5,ny);g.fillStyle=c.sel?'#f0d49a':'rgba(230,220,203,.55)';g.fillText(nm,c.x+fs*.5,ny);
+   const tw=g.measureText(nm).width,kx=c.x+fs*.5-tw/2-fs*.95,ks=fs*1.15;g.fillStyle='rgba(10,8,8,.85)';g.fillRect(kx-ks/2,ny-ks*.82,ks,ks);g.strokeStyle=c.sel?'#f0d49a':'#6b5a45';g.lineWidth=1;g.strokeRect(kx-ks/2+.5,ny-ks*.82+.5,ks-1,ks-1);
+   g.font=`800 ${Math.round(fs*.7)}px "Noto Sans KR",sans-serif`;g.fillStyle=c.sel?'#f0d49a':'#a39a8c';g.fillText(String(c.i+1),kx,ny-ks*.82+ks*.72);
+   this.hit.push({cls:c.k,x:c.x,y:c.y,w:H*.5,h:H*1.1});}
+  /* 실시간 불: 인물 앞 */
+  drawFlame(g,fx,fy,fH,t,1,L.flameW);scEmbers(g,w,h,dt,fx,fy-fH*.4,fH*2.4);
+  const v=g.createRadialGradient(fx,fy-h*.12,Math.min(w,h)*.42,fx,fy-h*.12,Math.max(w,h)*.85);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=v;g.fillRect(0,0,w,h);}
 }
 /* ---------- 4. 잿불 야영지 (걸어 다니는 메뉴) ---------- */
 class CampScreen extends Screen{
