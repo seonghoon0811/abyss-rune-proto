@@ -306,3 +306,36 @@ input{border-radius:0!important;border-color:var(--line2)!important;background:#
 .tagRow.plain{gap:14px}.tagRow.plain .tg{border:0;background:none;padding:0;font-size:13px;color:var(--dim)}.tagRow.plain .tg em{color:var(--dim);font-weight:600}.tagRow.plain .tg em::after{content:" ·"}
 .pickKey{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--line2);color:var(--goldhi);font-weight:700;font-size:13px}
 .pickKey kbd{font-size:15px;font-weight:800;color:#fff4df;background:#5a2c14;border-color:#d49a5a;padding:1px 8px}
+
+/* ===== v1.03 클래스 선택: 초상 카드 3장 + 상세 패널 ===== */
+#scrSelect{--panW:min(440px,calc(100vw - 20px));--panR:clamp(14px,3vw,40px);--selL:clamp(20px,3vw,48px);--cw:min(calc((100vw - var(--panW) - var(--panR) - var(--selL) - 28px - 36px)/3),calc((100vh - 230px)*.7778))}
+.selTitle{left:var(--selL);right:calc(var(--panR) + var(--panW) + 28px);text-align:center;top:clamp(14px,3.2vh,36px)}
+.selTitle .rpEyebrow{font-size:13px}.selTitle h2{font-size:clamp(28px,3vw,46px)}
+.selTitle .rpDiv{margin:10px auto;max-width:320px}
+.selCards{position:absolute;left:var(--selL);right:calc(var(--panR) + var(--panW) + 28px);top:clamp(118px,16vh,160px);bottom:clamp(56px,9vh,96px);display:flex;gap:18px;align-items:center;justify-content:center;pointer-events:none}
+.pcard{pointer-events:auto;position:relative;width:var(--cw);aspect-ratio:7/9;flex:none;padding:0;border:1px solid var(--line);background:#0e0b0b center top/cover no-repeat;cursor:pointer;filter:brightness(.4) saturate(.55);transition:filter .18s,transform .18s,box-shadow .18s,border-color .18s;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.pcard:hover{filter:brightness(.68) saturate(.8)}
+.pcard.on{filter:none;border-color:var(--goldhi);transform:translateY(-10px) scale(1.035);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 34px rgba(232,132,58,.38),0 22px 50px rgba(0,0,0,.7);z-index:2}
+.pcard::before,.pcard::after{content:"";position:absolute;width:20px;height:20px;border:1px solid var(--line2);pointer-events:none}
+.pcard::before{left:5px;top:5px;border-right:0;border-bottom:0}.pcard::after{right:5px;bottom:5px;border-left:0;border-top:0}
+.pcard.on::before,.pcard.on::after{border-color:var(--goldhi)}
+.pkey{position:absolute;left:12px;top:12px;min-width:30px;height:30px;display:grid;place-items:center;font:800 15px "Noto Sans KR",sans-serif;color:var(--goldhi);background:rgba(10,8,8,.82);border:1px solid var(--line2)}
+.pinfo{position:absolute;left:0;right:0;bottom:0;padding:46px 10px 14px;text-align:center;background:linear-gradient(0deg,rgba(8,6,6,.96) 30%,transparent)}
+.pinfo b{display:block;font:800 clamp(18px,1.7vw,26px)/1.2 var(--serif);letter-spacing:.14em;color:#f3e9d6}
+.pcard.on .pinfo b{color:var(--goldhi)}
+.pinfo small{display:block;margin-top:4px;font:700 11.5px "Noto Sans KR",sans-serif;letter-spacing:.28em;color:var(--gold)}
+.selKeys{position:absolute;left:var(--selL);right:calc(var(--panR) + var(--panW) + 28px);bottom:clamp(14px,3vh,32px);text-align:center;font-size:12.5px;text-shadow:0 1px 6px #000}
+.selKeys kbd{font-size:11.5px;margin:0 2px}.selKeys i{display:inline-block;width:1px;height:11px;background:var(--line2);margin:0 12px;vertical-align:-1px}
+@media (max-width:900px){#scrSelect{--cw:min(calc((100vw - 16px - 20px)/3),calc((38vh - 60px)*.7778))}
+ .selTitle{right:var(--selL);top:6px}.selTitle h2{font-size:20px}.selTitle .rpDiv,.selKeys{display:none}
+ .selCards{left:8px;right:8px;top:58px;bottom:auto;height:calc(38vh - 60px);gap:10px}.pinfo small{display:none}.pinfo{padding:24px 4px 6px}.pinfo b{font-size:14px}.pkey{display:none}}
+.pcard{filter:brightness(.55) saturate(.65)}.pcard:hover{filter:brightness(.78) saturate(.85)}.pcard.on{filter:none}
+.selKeys{bottom:auto;top:clamp(104px,13.5vh,140px)}
+.selCards{top:clamp(140px,18vh,180px);bottom:clamp(70px,11vh,120px)}
+#scrSelect{--cw:min(calc((100vw - var(--panW) - var(--panR) - var(--selL) - 28px - 36px)/3),calc((100vh - 300px)*.7778))}
+@media (max-width:900px){#scrSelect{--cw:min(calc((100vw - 16px - 20px)/3),calc((38vh - 60px)*.7778))}.selCards{top:58px;bottom:auto}}
+.selKeys{position:static;margin-top:2px}.selTitle{pointer-events:none}
+.selCards{bottom:clamp(84px,13vh,150px)}
+#scrSelect{--cw:min(calc((100vw - var(--panW) - var(--panR) - var(--selL) - 28px - 36px)/3),calc((100vh - 330px)*.7778))}
+@media (max-width:900px){#scrSelect{--cw:min(calc((100vw - 16px - 20px)/3),calc((38vh - 60px)*.7778))}.selCards{bottom:auto}}
+.stRow b{white-space:nowrap}
