@@ -15,8 +15,8 @@ const actInfo=()=>ACTS[(S.act-1)%ACT_N];
 
 function newRun(cls,wt){try{PERF.hinted=false;PERF.slowT=0;}catch(e){}
  wt=wt&&WTYPES[wt]&&WTYPES[wt].cls===cls?wt:CLS_WT[cls][0];
- S={seed:ri(1,1e6),t:0,actT:0,act:1,stage:1,stT:0,gather:null,epools:[],ewaves:[],ebeams:[],kills:0,souls:0,bossSpawned:false,boss:null,portal:null,won:false,enemies:[],proj:[],eproj:[],pick:[],fx:[],nums:[],strikes:[],estrikes:[],pools:[],torn:[],traps:[],turrets:[],beams:[],spawnAcc:0,eliteT:22,events:[],shake:0,hurt:0,flash:0,pendingLv:0,rerolls:1+meta.up.reroll,banner:null,choices:[],revived:false,arrowRain:0,rainT:0,ragna:null,amb:[],lpx:0,lpy:0,ox0:0,oy0:0,newItems:0,itemId:0};
- P={cls,x:0,y:0,r:14,hp:1,lvl:1,xp:0,need:xpNeed(1),weapons:{},passives:{},gear:{},bag:[],stats:null,iframe:0,dashT:0,dashCd:0,dx:0,dy:1,ddx:0,ddy:1,slowT:0,face:1,moving:false,hasteT:0,dashK:'',dashHit:null,potions:2+meta.up.potion,potMax:5+meta.up.potion,wt:{},ws:{},sum:{},ult:0,rage:0,rageT:0,buffs:{},wtype:wt,bt:.3,bc:0,el:0,atkT:-9,atkA:0,leap:null,hop:0};
+ S={seed:ri(1,1e6),t:0,actT:0,act:1,stage:1,stT:0,gather:null,epools:[],ewaves:[],ebeams:[],kills:0,souls:0,bossSpawned:false,boss:null,portal:null,won:false,enemies:[],proj:[],eproj:[],pick:[],fx:[],nums:[],strikes:[],estrikes:[],pools:[],torn:[],traps:[],turrets:[],beams:[],spawnAcc:0,eliteT:22,events:[],shake:0,hurt:0,flash:0,pendingLv:0,rerolls:1+UPE().reroll,banner:null,choices:[],revived:false,arrowRain:0,rainT:0,ragna:null,amb:[],lpx:0,lpy:0,ox0:0,oy0:0,newItems:0,itemId:0};
+ P={cls,x:0,y:0,r:14,hp:1,lvl:1,xp:0,need:xpNeed(1),weapons:{},passives:{},gear:{},bag:[],stats:null,iframe:0,dashT:0,dashCd:0,dx:0,dy:1,ddx:0,ddy:1,slowT:0,face:1,moving:false,hasteT:0,dashK:'',dashHit:null,potions:2+UPE().potion,potMax:5+UPE().potion,wt:{},ws:{},sum:{},ult:0,rage:0,rageT:0,buffs:{},wtype:wt,bt:.3,bc:0,el:0,atkT:-9,atkA:0,leap:null,hop:0};
  for(const k in SLOTS)P.gear[k]=null;
  P.weapons[WTYPES[wt].start]=1;
  {const it=genItem(0,'weapon',1,wt);P.gear.weapon=it;}
@@ -24,7 +24,7 @@ function newRun(cls,wt){try{PERF.hinted=false;PERF.slowT=0;}catch(e){}
 }
 const WEAP_IL=BALANCE.WEAP_IL;/* 무기 아이템 레벨 1당 모든 피해 +2.5%, 최대 +50% */
 function recalc(){
- const c=CLASSES[P.cls],u=meta.up,old=P.stats?P.stats.maxHp:null;
+ const c=CLASSES[P.cls],u=UPE(),old=P.stats?P.stats.maxHp:null;
  const s={maxHp:c.hp+u.hp*12,speed:c.speed*(1+u.speed*.03),armor:c.armor+u.armor,dmg:1+u.dmg*.06,cd:1-u.cd*.025,area:1+u.area*.04,magnet:130*(1+u.magnet*.12),crit:.05+u.crit*.015,critMul:2,lifesteal:0,regen:u.regen*.2,proj:0,xp:1+u.xp*.08,ultg:1+u.ult*.1,taken:1,boom:0,tag:{},chain:null};
  c.mod(s);s.taken*=(BALANCE.CLS_K[P.cls]||{}).taken||1;/* v0.10.9 직업 특색: 광전사 받는 피해 추가 −10% */
  const WT=WTYPES[curWT()];if(WT)WT.ap(s);

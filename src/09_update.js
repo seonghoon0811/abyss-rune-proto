@@ -232,7 +232,7 @@ function update(dt){
  S.shake*=Math.pow(.001,dt);S.hurt-=dt;S.flash-=dt;if(S.banner)S.banner.t-=dt;
  if(S.portal&&(P.x-S.portal.x)**2+(P.y-S.portal.y)**2<40*40&&state==='play')nextAct();
  if(P.hp<=0){
-  if(meta.up.revive&&!S.revived){S.revived=true;P.hp=P.stats.maxHp*.5;P.iframe=2.5;S.flash=.6;query(P.x,P.y,260,e=>hit(e,40,{kb:500}));setBanner('불사의 룬 발동');plog('revive',{src:P.lastHurt&&P.lastHurt.src});}
+  if(UPE().revive&&!S.revived){S.revived=true;P.hp=P.stats.maxHp*.5;P.iframe=2.5;S.flash=.6;query(P.x,P.y,260,e=>hit(e,40,{kb:500}));setBanner('불사의 룬 발동');plog('revive',{src:P.lastHurt&&P.lastHurt.src});}
   else{P.hp=0;P.dieRT=performance.now();plog('death',{src:P.lastHurt?P.lastHurt.src:'unknown',d:P.lastHurt?P.lastHurt.d:0,maxHp:P.stats.maxHp,enemies:S.enemies.length});endRun(false);}
  }
  else if(S.pendingLv>0&&state==='play')openLevel();

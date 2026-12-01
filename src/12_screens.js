@@ -100,24 +100,24 @@ class LoginScreen extends Screen{
 const SLOT_N=Math.max(BALANCE.SLOTS.min,Math.min(BALANCE.SLOTS.max,BALANCE.SLOTS.n|0));
 const slotUpSum=u=>{let n=0;for(const m of META)n+=(u&&u[m.id])|0;return n;};
 function slotNorm(x){if(!x||typeof x!=='object'||!CLASSES[x.cls])return null;const up={};for(const m of META)up[m.id]=Math.max(0,Math.min(m.max,(x.up&&x.up[m.id])|0));
- return{cls:x.cls,wt:CLS_WT[x.cls].includes(x.wt)?x.wt:CLS_WT[x.cls][0],gen:x.gen==='f'?'f':'m',souls:Math.max(0,x.souls|0),up,runs:Math.max(0,x.runs|0),best:Array.isArray(x.best)?[x.best[0]|0,x.best[1]|0]:[0,0],t:Number(x.t)||Date.now()};}
-function slotLoad(i){/* 슬롯 → 진행 값 */const x=meta.slots[i];meta.slot=x?i:-1;meta.souls=x?x.souls:0;for(const m of META)meta.up[m.id]=x?x.up[m.id]|0:0;
+ return{cls:x.cls,wt:CLS_WT[x.cls].includes(x.wt)?x.wt:CLS_WT[x.cls][0],gen:x.gen==='f'?'f':'m',souls:Math.max(0,x.souls|0),up,on:oathPick(up,x.on),runs:Math.max(0,x.runs|0),best:Array.isArray(x.best)?[x.best[0]|0,x.best[1]|0]:[0,0],t:Number(x.t)||Date.now()};}
+function slotLoad(i){/* 슬롯 → 진행 값 */const x=meta.slots[i];meta.slot=x?i:-1;meta.souls=x?x.souls:0;for(const m of META)meta.up[m.id]=x?x.up[m.id]|0:0;meta.on=x?oathPick(meta.up,x.on):[];
  if(x){meta.set.cls=x.cls;meta.set.wt=x.wt;meta.set.gen[x.cls]=x.gen;selCls=x.cls;selWT=x.wt;}}
 function slotSync(){/* 진행 값 → 들어간 슬롯 */if(!Array.isArray(meta.slots))return;const i=meta.slot,x=meta.slots[i];if(i==null||i<0||!x)return;
- x.souls=Math.max(0,meta.souls|0);for(const m of META)x.up[m.id]=meta.up[m.id]|0;if(CLASSES[meta.set.cls]){x.cls=meta.set.cls;x.wt=meta.set.wt||x.wt;x.gen=(meta.set.gen||{})[x.cls]||x.gen;}}
+ x.souls=Math.max(0,meta.souls|0);for(const m of META)x.up[m.id]=meta.up[m.id]|0;x.on=(meta.on||[]).slice();if(CLASSES[meta.set.cls]){x.cls=meta.set.cls;x.wt=meta.set.wt||x.wt;x.gen=(meta.set.gen||{})[x.cls]||x.gen;}}
 function slotsFromSave(d){/* 계정·게스트 저장을 불러올 때. 슬롯이 없던 예전 저장은 그 진행을 1번 슬롯으로 옮긴다 */
  if(d&&Array.isArray(d.slots)){meta.slots=d.slots.slice(0,SLOT_N).map(slotNorm);while(meta.slots.length<SLOT_N)meta.slots.push(null);const i=d.slot|0;slotLoad(meta.slots[i]?i:-1);if(meta.slot<0){const k=meta.slots.findIndex(x=>x);if(k>=0)slotLoad(k);}return;}
  slotsMigrate(true);}
 function slotsMigrate(force){if(Array.isArray(meta.slots)&&!force){meta.slots=meta.slots.slice(0,SLOT_N).map(slotNorm);while(meta.slots.length<SLOT_N)meta.slots.push(null);if(meta.slot==null||!meta.slots[meta.slot])meta.slot=meta.slots.findIndex(x=>x);return;}
  meta.slots=Array(SLOT_N).fill(null);const prog=meta.souls>0||META.some(m=>meta.up[m.id]>0);
- if(prog||CLASSES[meta.set.cls]){const c=CLASSES[meta.set.cls]?meta.set.cls:'warrior';meta.slots[0]=slotNorm({cls:c,wt:meta.set.wt,gen:(meta.set.gen||{})[c],souls:meta.souls,up:meta.up});meta.slot=0;}else meta.slot=-1;}
+ if(prog||CLASSES[meta.set.cls]){const c=CLASSES[meta.set.cls]?meta.set.cls:'warrior';meta.slots[0]=slotNorm({cls:c,wt:meta.set.wt,gen:(meta.set.gen||{})[c],souls:meta.souls,up:meta.up,on:meta.on});meta.slot=0;}else meta.slot=-1;}
 slotsMigrate(false);if(meta.slot>=0)slotLoad(meta.slot);store.set('abyss_meta_v2',meta);
 const SLOT_UI={pending:-1,ask:null};
 function slotEnter(i){const x=meta.slots[i];if(!x){slotNew(i);return;}saveMeta();slotLoad(i);saveMeta();SFX('ui');Screens.go('camp',{from:'lobby'});}
-function slotNew(i){saveMeta();SLOT_UI.pending=i;meta.slot=-1;meta.souls=0;for(const m of META)meta.up[m.id]=0;SFX('ui');Screens.go('select',{slot:i});}
+function slotNew(i){saveMeta();SLOT_UI.pending=i;meta.slot=-1;meta.souls=0;for(const m of META)meta.up[m.id]=0;meta.on=[];SFX('ui');Screens.go('select',{slot:i});}
 function slotCreate(){/* 선택 화면에서 확정 → 그 슬롯에 새 룬 방랑자 */const i=SLOT_UI.pending;if(i<0)return;
  meta.slots[i]=slotNorm({cls:selCls,wt:selWT,gen:(meta.set.gen||{})[selCls],souls:0,up:{},runs:0,best:[0,0],t:Date.now()});SLOT_UI.pending=-1;meta.slot=i;meta.set.cls=selCls;meta.set.wt=selWT;saveMeta();}
-function slotReset(i){if(meta.slots[i]&&meta.slot===i){meta.slot=-1;meta.souls=0;for(const m of META)meta.up[m.id]=0;}meta.slots[i]=null;saveMeta();}
+function slotReset(i){if(meta.slots[i]&&meta.slot===i){meta.slot=-1;meta.souls=0;for(const m of META)meta.up[m.id]=0;meta.on=[];}meta.slots[i]=null;saveMeta();}
 function slotCardH(i){const x=meta.slots[i],no=`<span class="slNo">${i+1}</span>`;
  if(!x)return`<div class="slot empty"><button type="button" class="slotMain" data-slot="${i}">${no}<span class="slPlus">+</span><span class="slEmpty">빈 슬롯</span><span class="tagRow"><span class="tg">새 룬 방랑자</span></span></button></div>`;
  const c=CLASSES[x.cls],L=CLASS_LORE[x.cls];

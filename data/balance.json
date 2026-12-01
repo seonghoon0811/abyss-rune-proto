@@ -952,5 +952,6 @@
  "BLINK": {
   "range": 192,
   "step": 8
- }
+ },
+  "OATH": {"base": 2, "perStage": 1, "max": 6, "_note": "v1.10 맹세(영구 강화)는 불씨 칸 수만큼만 켜서 원정에 가져감 — 칸 = base + (야영지 빛 단계-1)×perStage, 최대 max"}
 }

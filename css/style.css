@@ -339,3 +339,9 @@ input{border-radius:0!important;border-color:var(--line2)!important;background:#
 #scrSelect{--cw:min(calc((100vw - var(--panW) - var(--panR) - var(--selL) - 28px - 36px)/3),calc((100vh - 330px)*.7778))}
 @media (max-width:900px){#scrSelect{--cw:min(calc((100vw - 16px - 20px)/3),calc((38vh - 60px)*.7778))}.selCards{bottom:auto}}
 .stRow b{white-space:nowrap}
+/* v1.10 불씨 칸 */
+.oathHd{grid-column:1/-1;margin:0 0 6px}
+.oathBtns{display:flex;gap:6px;align-items:center}
+.oathT{min-width:54px}
+.card.oathOn{border-color:var(--goldhi);box-shadow:inset 0 0 0 1px rgba(232,176,98,.35)}
+.card.oathOn .oathT{color:var(--goldhi);border-color:var(--goldhi)}

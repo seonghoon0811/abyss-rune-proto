@@ -43,6 +43,16 @@ const META=[
 ];
 const meta=store.get('abyss_meta_v2',null)||store.get('abyss_meta_v1',null)||{souls:0,up:{}};
 meta.up=meta.up||{};for(const m of META)meta.up[m.id]=meta.up[m.id]||0;
+/* v1.10 불씨 칸: 산 맹세 중 칸 수만큼만 켜서 원정에 가져간다(누적 상한). 켜지 않은 맹세는 효과 없음 */
+const OATH=BALANCE.OATH||{base:2,perStage:1,max:6};
+function oathSlots(){const st=Math.max(1,((BALANCE.CAMP||{}).stage|0)||1);return Math.min(OATH.max,OATH.base+(st-1)*OATH.perStage);}
+function oathPick(up,on){/* 산 것만 · 칸 수 이내. 기록이 없으면(예전 저장) 가장 많이 올린 것부터 */
+ let a=Array.isArray(on)?on.filter(id=>META.some(m=>m.id===id)&&((up&&up[id])|0)>0):null;
+ if(!a)a=META.filter(m=>((up&&up[m.id])|0)>0).sort((x,y)=>(up[y.id]|0)-(up[x.id]|0)).map(m=>m.id);
+ return [...new Set(a)].slice(0,oathSlots());}
+if(!meta.oathV){try{store.set('abyss_meta_backup_v110',JSON.parse(JSON.stringify(meta)));}catch(e){}meta.oathV=1;}/* 바꾸기 전 저장 백업(한 번) */
+meta.on=oathPick(meta.up,meta.on);
+function UPE(){/* 원정에 실제로 적용되는 맹세 단계 */const o={};for(const m of META)o[m.id]=(meta.on||[]).includes(m.id)?meta.up[m.id]|0:0;return o;}
 const saveMeta=()=>{if(typeof slotSync==='function')slotSync();store.set('abyss_meta_v2',meta);if(typeof acctDirty==='function')acctDirty();}; // v0.10.30 테스터 로그인 중이면 진행을 서버에도 저장(06_playlog.js)
 const GRP_ALL=()=>({'무기':true,'방어구':true,'장신구':true});
 meta.set=meta.set||{};

@@ -156,7 +156,7 @@ function stageClear(){
  setBanner(`스테이지 ${S.stage} / ${STAGES}`+(S.stage===BOSS_ST.mid?' · 중간 보스':S.stage===BOSS_ST.guard?' · 수호자':S.stage===BOSS_ST.fin?' · 최종 보스':''));SFX('stage');
 }
 /* ================= 아이템 로직 ================= */
-function rollRarity(min){const cap=tierCap(),g=gsIdx(),luck=1+meta.up.luck*.1,W=[];let tot=0;
+function rollRarity(min){const cap=tierCap(),g=gsIdx(),luck=1+UPE().luck*.1,W=[];let tot=0;
  for(let t=0;t<=cap;t++){const band=Math.max(0,cap-t);let w=Math.pow(.42,t)*(t?luck:1)*(1+g/60*t*.35);if(band>=3)w*=.35;W.push(w);tot+=w;}
  let r=Math.random()*tot,v=0;for(;v<cap;v++){r-=W[v];if(r<=0)break;}return Math.max(Math.min(min||0,cap),v);}
 function genItem(rar,ty,lv,wt){

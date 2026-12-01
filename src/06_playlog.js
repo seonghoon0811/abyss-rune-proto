@@ -78,11 +78,11 @@ const ACCT_SET=['syn','salv','gearMode','autoV'];
 /* 판 기록용 룬 제단 요약: 올린 룬만 '전투3·생명2' */
 function runeStr(){try{return META.filter(m=>meta.up[m.id]>0).map(m=>m.name.replace(/의 룬$/,'')+meta.up[m.id]).join('·');}catch(e){return'';}}
 function acctPack(){const s=meta.set||{},o={souls:Math.max(0,meta.souls|0),up:{},codex:Object.assign({},meta.codex||{}),set:{}};
- for(const m of META)o.up[m.id]=meta.up[m.id]|0;for(const k of ACCT_SET)if(s[k]!==undefined)o.set[k]=JSON.parse(JSON.stringify(s[k]));
+ for(const m of META)o.up[m.id]=meta.up[m.id]|0;o.on=(meta.on||[]).slice();for(const k of ACCT_SET)if(s[k]!==undefined)o.set[k]=JSON.parse(JSON.stringify(s[k]));
  if(typeof slotSync==='function'){slotSync();o.slots=JSON.parse(JSON.stringify(meta.slots||[]));o.slot=meta.slot|0;}return o;}/* v0.10.59 캐릭터 슬롯 */
 const acctHasProg=()=>meta.souls>0||META.some(m=>meta.up[m.id]>0)||(meta.slots||[]).some(x=>x);
 function acctApply(d){d=d||{};meta.souls=Math.max(0,Number(d.souls)|0);
- for(const m of META)meta.up[m.id]=Math.max(0,Math.min(m.max,Number(d.up&&d.up[m.id])|0));
+ for(const m of META)meta.up[m.id]=Math.max(0,Math.min(m.max,Number(d.up&&d.up[m.id])|0));meta.on=oathPick(meta.up,d.on);
  meta.codex=d.codex&&typeof d.codex==='object'?Object.assign({},d.codex):{};
  const st=d.set||{};for(const k of ACCT_SET)if(st[k]!==undefined)meta.set[k]=st[k];
  if(st.syn){meta.set.syn=Object.assign({on:true,rar:[],same:false,protect:true,grp:GRP_ALL()},st.syn);}
