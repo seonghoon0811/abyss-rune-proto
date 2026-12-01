@@ -159,7 +159,7 @@ function fireLight(g,x,y,R,t,seed,a){g.save();g.globalCompositeOperation='lighte
  gr.addColorStop(0,`rgba(255,170,80,${(a||.28)*f})`);gr.addColorStop(.4,`rgba(232,110,40,${(a||.28)*.45})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R*1.2,y-R*1.2,R*2.4,R*2.4);g.restore();}
 const CLASS_STAT={warrior:[['생존',5],['범위',2],['기동',3]],ranger:[['생존',2],['범위',3],['기동',5]],mage:[['생존',2],['범위',5],['기동',3]]};
 class SelectScreen extends Screen{
- constructor(){super('select','scrSelect');this.pos={};this.hit=[];}
+ constructor(){super('select','scrSelect');this.pos={};this.hit=[];this.patch={};}
  enter(){super.enter();this.render();}
  setCls(c){if(!CLASSES[c])return;if(selCls!==c){selCls=c;selWT=CLS_WT[c].includes(meta.set.wt)?meta.set.wt:CLS_WT[c][0];this.pick=this.t;}this.render();}
  render(){const c=CLASSES[selCls],L=CLASS_LORE[selCls],gen=meta.set.gen[selCls]||'m';
@@ -178,35 +178,41 @@ class SelectScreen extends Screen{
   if(e.code==='Enter'){this.confirm();return true;}if(e.code==='Escape'){this.back();return true;}return false;}
  back(){if(SLOT_UI.pending<0&&meta.slot>=0&&meta.slots[meta.slot]){selCls=meta.slots[meta.slot].cls;selWT=meta.slots[meta.slot].wt;Screens.go('camp');}else Screens.go('lobby');}
  pointer(x,y){for(const b of this.hit)if(x>b.x-b.w/2&&x<b.x+b.w/2&&y>b.y-b.h&&y<b.y){this.setCls(b.cls);return true;}return false;}
+ patchOf(k,img,r){/* 숨쉬기용 인물 조각(가장자리를 부드럽게 지운 그림 조각), 한 번만 만듦 */
+  const key=k+img.src;if(this.patch[k]&&this.patch[k].key===key)return this.patch[k];
+  const sx=r[0]*img.width,sy=r[1]*img.height,sw=(r[2]-r[0])*img.width,sh=(r[3]-r[1])*img.height,c=document.createElement('canvas');c.width=Math.ceil(sw);c.height=Math.ceil(sh);
+  const x=c.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);x.globalCompositeOperation='destination-in';
+  x.save();x.translate(c.width/2,c.height*.46);x.scale(c.width/2,c.height*.54);const gr=x.createRadialGradient(0,0,.45,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(-1,-1,2,2);x.restore();
+  return this.patch[k]={key,c};}
  draw(g,w,h,dt){const t=this.t,wide=w>900,L=BALANCE.UI_ART.select,img=uiImg('ui_select');
-  /* v1.05 모닥불 뒤에 세 룬 방랑자가 둥글게 서 있음. 배경 = 그림, 불·빛 = 코드(아트 규칙 8-4) */
-  const fxS=wide?w*L.at[0]:w*.5,fyS=wide?h*L.at[1]:h*.4,zoom=wide?L.zoom:L.zoomM;let fx=fxS,fy=fyS,ps=1;
-  if(img){const m=drawPlace(g,img,w,h,L.fire[0],L.fire[1],fxS,fyS,zoom,1);fx=m.ox+L.fire[0]*m.dw;fy=m.oy+L.fire[1]*m.dh;ps=m.s;
-   /* 그림 가장자리(위·옆)를 어둠으로 녹임 */
-   const e=g.createLinearGradient(0,m.oy,0,m.oy+m.dh*.22);e.addColorStop(0,'#050404');e.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e;g.fillRect(0,m.oy-1,w,m.dh*.22+1);
-   for(const [x0,x1] of [[m.ox,m.ox+m.dw*.12],[m.ox+m.dw,m.ox+m.dw*.88]]){const e2=g.createLinearGradient(x0,0,x1,0);e2.addColorStop(0,'#050404');e2.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e2;g.fillRect(Math.min(x0,x1)-1,0,Math.abs(x1-x0)+2,h);}
-  }else{g.fillStyle='#120f0f';g.fillRect(0,0,w,h);}
-  const fH=L.flameH*ps,H0=wide?Math.min(h*L.charH,L.charMax):h*L.charHM,dx=wide?Math.min(w*L.dx,H0*.72):w*.3,fl=.9+.1*Math.sin(t*9.1)*Math.sin(t*5.3+1);
-  fireLight(g,fx,fy-fH*.3,fH*5,t,1,.3);
-  /* 가운데는 불 바로 뒤(가장 안쪽), 양옆은 반 걸음 앞 → 둥근 배치 */
-  const list=CLS_ORDER.map((k,i)=>({k,i,sel:k===selCls,x:fx+(i-1)*dx,y:fy-(i===1?L.feetMid:L.feetSide)*ps}));this.hit=[];
-  list.sort((a,b)=>a.y-b.y);
-  for(const c of list){const p=this.pos[c.k]||(this.pos[c.k]={k:c.sel?1:0});p.k+=((c.sel?1:0)-p.k)*Math.min(1,dt*7);
-   const H=H0*(1+.05*p.k),gk=meta.set.gen[c.k]||'m',im=uiImg(`full_${c.k}_${gk}`);
-   g.save();g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.ellipse(c.x,c.y,H*.2,H*.035,0,0,TAU);g.fill();
-   if(p.k>.02){g.globalAlpha=p.k*.8;g.strokeStyle='#e8b062';g.lineWidth=1.5;g.beginPath();g.ellipse(c.x,c.y,H*.24,H*.045,0,0,TAU);g.stroke();g.globalAlpha=1;}
-   const br=(.62+.38*p.k)*(.94+.06*fl);g.filter=`brightness(${br.toFixed(3)}) saturate(${(.7+.3*p.k).toFixed(2)})`;g.imageSmoothingQuality='high';
-   if(im){const W=H*im.width/im.height;g.drawImage(im,c.x-W/2,c.y-H*.985,W,H);}else if(!scChar(g,c.k,'idle',0,Math.PI/2,c.x,c.y,H*.9,1)){g.fillStyle='#4a4038';g.fillRect(c.x-H*.08,c.y-H*.8,H*.16,H*.8);}
-   g.filter='none';g.restore();
+  /* v1.06 한 장의 장면(모닥불을 둘러싼 세 룬 방랑자). 인물은 장면 그림 안에 있고, 코드는 불·빛·숨쉬기·선택 표시만 */
+  g.fillStyle='#050404';g.fillRect(0,0,w,h);this.hit=[];
+  const rw=wide?w-(Math.min(440,w-20)+Math.max(14,Math.min(40,w*.03))+10):w,rh=wide?h:h*.44;
+  if(!img){g.fillStyle='#120f0f';g.fillRect(0,0,w,h);return;}
+  const s=wide?rw/(img.width*L.view):Math.max(rw/(img.width*.86),rh/img.height),dw=img.width*s,dh=img.height*s,ox=rw/2-dw*L.cx,oy=wide?(dh<h?(h-dh)*L.down:(h-dh)/2):rh*.52-dh*.5;
+  const X=u=>ox+u*dw,Y=v=>oy+v*dh;
+  g.imageSmoothingQuality='high';g.drawImage(img,ox,oy,dw,dh);
+  /* 숨쉬기: 인물 조각을 발 쪽을 축으로 아주 조금 늘였다 줄임 */
+  CLS_ORDER.forEach((k,i)=>{const r=L.chars[i].r,pt=this.patchOf(k,img,r),a=L.breath*(.5+.5*Math.sin(t*1.5+i*2.1)),x0=X(r[0]),y0=Y(r[1]),pw=(r[2]-r[0])*dw,ph=(r[3]-r[1])*dh;
+   g.drawImage(pt.c,x0-pw*a*.25,y0-ph*a,pw*(1+a*.5),ph*(1+a));});
+  /* 선택 표시: 고른 인물은 그대로, 나머지는 어둠에 잠김 */
+  CLS_ORDER.forEach((k,i)=>{const c=L.chars[i],r=c.r,sel=k===selCls,p=this.pos[k]||(this.pos[k]={k:sel?1:0});p.k+=((sel?1:0)-p.k)*Math.min(1,dt*6);
+   const cx=X((r[0]+r[2])/2),cy=Y((r[1]+r[3])/2),rx=(r[2]-r[0])*dw*.62,ry=(r[3]-r[1])*dh*.6;
+   if(p.k<.98){g.save();g.translate(cx,cy);g.scale(rx,ry);const d=g.createRadialGradient(0,0,.3,0,0,1);d.addColorStop(0,`rgba(4,3,3,${(.5*(1-p.k)).toFixed(3)})`);d.addColorStop(1,'rgba(4,3,3,0)');g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore();}
+   if(p.k>.02){g.save();g.globalCompositeOperation='lighter';g.translate(cx,cy);g.scale(rx,ry);const d=g.createRadialGradient(0,0,0,0,0,1);d.addColorStop(0,`rgba(255,170,90,${(.1*p.k).toFixed(3)})`);d.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore();}
    /* 이름표: 머리 위 */
-   const ny=c.y-H*1.03,fs=Math.round(Math.max(14,H*.052));g.textAlign='center';g.textBaseline='alphabetic';g.font=`800 ${fs}px "Nanum Myeongjo",serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.9)';
-   const nm=CLASSES[c.k].name;g.strokeText(nm,c.x+fs*.5,ny);g.fillStyle=c.sel?'#f0d49a':'rgba(230,220,203,.55)';g.fillText(nm,c.x+fs*.5,ny);
-   const tw=g.measureText(nm).width,kx=c.x+fs*.5-tw/2-fs*.95,ks=fs*1.15;g.fillStyle='rgba(10,8,8,.85)';g.fillRect(kx-ks/2,ny-ks*.82,ks,ks);g.strokeStyle=c.sel?'#f0d49a':'#6b5a45';g.lineWidth=1;g.strokeRect(kx-ks/2+.5,ny-ks*.82+.5,ks-1,ks-1);
-   g.font=`800 ${Math.round(fs*.7)}px "Noto Sans KR",sans-serif`;g.fillStyle=c.sel?'#f0d49a':'#a39a8c';g.fillText(String(c.i+1),kx,ny-ks*.82+ks*.72);
-   this.hit.push({cls:c.k,x:c.x,y:c.y,w:H*.5,h:H*1.1});}
-  /* 실시간 불: 인물 앞 */
-  drawFlame(g,fx,fy,fH,t,1,L.flameW);scEmbers(g,w,h,dt,fx,fy-fH*.4,fH*2.4);
-  const v=g.createRadialGradient(fx,fy-h*.12,Math.min(w,h)*.42,fx,fy-h*.12,Math.max(w,h)*.85);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=v;g.fillRect(0,0,w,h);}
+   const lx=X(c.l[0]),ly=Y(c.l[1]),fs=Math.round(Math.max(13,dh*.03));g.textAlign='center';g.textBaseline='alphabetic';g.font=`800 ${fs}px "Nanum Myeongjo",serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.9)';
+   const nm=CLASSES[k].name,tw=g.measureText(nm).width,ks=fs*1.15,tx=lx+ks*.6;g.strokeText(nm,tx,ly);g.fillStyle=sel?'#f0d49a':'rgba(230,220,203,.5)';g.fillText(nm,tx,ly);
+   const kx=tx-tw/2-ks*.85;g.fillStyle='rgba(10,8,8,.85)';g.fillRect(kx-ks/2,ly-ks*.82,ks,ks);g.strokeStyle=sel?'#f0d49a':'#6b5a45';g.lineWidth=1;g.strokeRect(kx-ks/2+.5,ly-ks*.82+.5,ks-1,ks-1);
+   g.font=`800 ${Math.round(fs*.7)}px "Noto Sans KR",sans-serif`;g.fillStyle=sel?'#f0d49a':'#a39a8c';g.fillText(String(i+1),kx,ly-ks*.82+ks*.72);
+   if(sel){g.strokeStyle='rgba(232,176,98,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(tx-tw/2,ly+fs*.35);g.lineTo(tx+tw/2,ly+fs*.35);g.stroke();}
+   this.hit.push({cls:k,x:cx,y:Y(r[3]),w:(r[2]-r[0])*dw,h:(r[3]-r[1])*dh+fs*2.2});});
+  /* 실시간 불 */
+  const fx=X(L.fire[0]),fy=Y(L.fire[1]),fH=dh*L.flameH;fireLight(g,fx,fy-fH*.4,fH*3.4,t,1,.14);drawFlame(g,fx,fy,fH,t,1,L.flameW);scEmbers(g,w,h,dt,fx,fy-fH*.5,fH*1.8);
+  /* 그림 가장자리·화면 가장자리를 어둠으로 */
+  for(const [y0,y1] of [[oy,oy+dh*.1],[oy+dh,oy+dh*.92]]){const e=g.createLinearGradient(0,y0,0,y1);e.addColorStop(0,'#050404');e.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e;g.fillRect(0,Math.min(y0,y1)-1,w,Math.abs(y1-y0)+2);}
+  for(const [x0,x1] of [[ox,ox+dw*.08],[ox+dw,ox+dw*.9]]){const e=g.createLinearGradient(x0,0,x1,0);e.addColorStop(0,'#050404');e.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=e;g.fillRect(Math.min(x0,x1)-1,0,Math.abs(x1-x0)+2,h);}
+  const v=g.createRadialGradient(fx,fy-dh*.1,Math.min(rw,dh)*.42,fx,fy-dh*.1,Math.max(rw,dh)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=v;g.fillRect(0,0,w,h);}
 }
 /* ---------- 4. 잿불 야영지 (걸어 다니는 메뉴) ---------- */
 class CampScreen extends Screen{
