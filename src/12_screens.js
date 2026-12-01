@@ -10,7 +10,7 @@ const CLASS_LORE={
  ranger:{org:'바람길 유랑민',q:'느리면 먹힌다.',tags:[['+','이동 · 치명타'],['+','보스 피해'],['−','주변 공격 좁음']]},
  mage:{org:'등불 학원',q:'빛에도 값이 있지.',tags:[['+','공격 범위 최대'],['+','마력 보호막'],['−','체력 낮음']]}};
 const WORLD=[['지상',['태양 낙하 · 수백 년','룬 등불 고갈 · 나라들의 흥망']],['심연',['겹겹이 묻힌 고대 왕국','깊을수록 강한 룬 · 뒤틀린 생명']],['룬 방랑자',['살아남기 위한 하강','룬을 찾아 귀환 · 다시 하강']]];
-const worldH=()=>WORLD.map(([h,ls])=>`<div class="wcol"><h4>${h}</h4>${ls.map(x=>`<p>${x}</p>`).join('')}</div>`).join('');
+const worldH=()=>'<p class="tagline">꺼진 태양 아래, 룬을 찾아 심연으로</p>';
 const tagsH=(a,cls)=>`<span class="tagRow${cls?' '+cls:''}">${a.map(([k,v])=>`<span class="tg"><em>${escH(k)}</em>${escH(v)}</span>`).join('')}</span>`;
 const escH=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SC_COL={ember:'#e8843a',gold:'#f2c66d',warm:'#ffcf7a',ash:'#0b0a0d',eye:'#d9c27a'};
@@ -219,13 +219,13 @@ class CampScreen extends Screen{
  open(id){const f=this.fac(id);if(!f)return;this.goal=null;
   if(f.st>this.stage){toast(`<b>${f.n}</b> · 잠김 · 빛 ${f.st}단계`);return;}
   if(id==='fire'){Screens.go('select');return;}
-  if(id==='torch')this.showPanel('룬 횃불 · 불의 맹세',tagsH([['바침','잿불'],['효과','영구 강화'],['유지','다음 원정부터']]),'torch');
-  else if(id==='exit')this.showPanel('요새 문 · 원정',tagsH([['순서','야영지 → 지상 → 지하 → 심연']]),'exit');}
+  if(id==='torch')this.showPanel('룬 비석 · 룬 새기기',tagsH([['바침','잿불'],['효과','영구 강화']],'plain'),'torch');
+  else if(id==='exit')this.showPanel('요새 문 · 원정','','exit');}
  showPanel(title,sub,kind){this.panel=kind;$('campPTitle').textContent=title;$('campPSub').innerHTML=sub;
   $('campPTorch').style.display=kind==='torch'?'':'none';$('campPStairs').style.display=kind==='exit'?'':'none';
   if(kind==='exit'){const rg=[['s','지상'],['u','지하'],['a','심연']].map(([k,n],j)=>{const acts=REG.map.map((r,i)=>r===k?i+1:0).filter(x=>x);
     return`<div class="rtStep${j===0?' on':''}"><span class="rtNo">${j+1}</span><b>${n}</b><small>${acts.length>4?acts[0]+'~'+acts[acts.length-1]+'막':acts.join('·')+'막'}</small></div>`;}).join('<span class="rtArr">▶</span>');
-   $('campGoTxt').innerHTML=`<div class="route"><div class="rtStep base"><span class="rtNo">0</span><b>야영지</b><small>현재</small></div><span class="rtArr">▶</span>${rg}</div>`+tagsH([[CLASSES[selCls].name,CLASS_LORE[selCls].org],['무기',WTYPES[selWT].n],['궁극기',ultInfo(selWT).n],['시작 스킬','3택1']]);}
+   $('campGoTxt').innerHTML=`<div class="route"><div class="rtStep base"><span class="rtNo">0</span><b>야영지</b><small>현재</small></div><span class="rtArr">▶</span>${rg}</div>`+tagsH([[CLASSES[selCls].name,CLASS_LORE[selCls].org],['무기',WTYPES[selWT].n],['궁극기',ultInfo(selWT).n],['시작 스킬','3택1']],'plain');}
   if(kind==='torch')renderMenu();show('campPanel');}
  closePanel(){this.panel=null;hide('campPanel');}
  key(e){if(this.panel){if(e.code==='Escape'){this.closePanel();return true;}if(this.panel==='exit'&&e.code==='Enter'){startExpedition();return true;}return false;}
@@ -280,7 +280,7 @@ class CampScreen extends Screen{
   /* 어둠: 빛 단계 반지름 밖 */
   g.restore();
   const sx=(T[0]-this.cx)*sc+w/2,sy=(T[1]-this.cy)*sc+h/2,R=this.lightR*sc;
-  scDark(g,w,h,sx,sy,R,.8);scDrawEyes(g,sx,sy,R*1.05,t,1.25);
+  scDark(g,w,h,sx,sy,R*1.25,.5);scDrawEyes(g,sx,sy,R*1.05,t,1.25);
   /* 잠긴 시설 이름은 어둠 위에 흐리게 */
   g.textAlign='center';for(const f of CAMP.fac){const x=(f.x-this.cx)*sc+w/2,y=(f.y-this.cy)*sc+h/2,lock=f.st>this.stage,nr=this.near===f;
    g.font=`${nr?800:700} ${Math.round(15*Math.max(.9,sc))}px "Noto Sans KR",sans-serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';

@@ -7,7 +7,7 @@ const XPK=BALANCE.XPK;
 /* v0.9.47 초반(1~9)은 15% 덜, 20레벨부터 추가 요구량(융합 진입 시점을 고려해 후반을 늘림) */
 /* v0.9.92 초반 레벨업 가속: 1~9레벨 요구량 ×0.85→×0.65, 10~19레벨은 ×0.75에서 ×1로 서서히, 20레벨부터 그대로 */
 const XP_EARLY=l=>l<10?1:l<20?.75+.025*(l-10):1;
-const xpNeed=l=>{const A=6+l*5+l*l*.6;return Math.floor(l<10?A*.65:XP_EARLY(l)*(A*(1+Math.min(XPK.growMax,(l-9)*XPK.grow))+Math.pow(l-9,2.15)*XPK.tail+(l>XPK.late?Math.pow(l-XPK.late,XPK.lateP)*XPK.lateK:0)));};
+const xpNeed=l=>{const A=6+l*5+l*l*.6;return Math.floor(l<10?A*XPK.lt10:XP_EARLY(l)*(A*(1+Math.min(XPK.growMax,(l-9)*XPK.grow))+Math.pow(l-9,2.15)*XPK.tail+(l>XPK.late?Math.pow(l-XPK.late,XPK.lateP)*XPK.lateK:0)));};
 /* 보너스 경험치: 현재 레벨 필요량의 비율 — 스테이지 클리어 25%, 네임드 35%, 중간 보스·수호자 60%, 최종 보스(막 클리어) 100% */
 const XP_BONUS={stage:.25,named:.35,boss:.6,final:1};
 function bonusXp(k){if(!P||P.lvl>=LVMAX)return;const v=P.need*XP_BONUS[k]/P.stats.xp;gainXp(v);S.fx.push({k:'ring',x:P.x,y:P.y,R:60,life:.6,max:.6,color:'#ffd24a'});}

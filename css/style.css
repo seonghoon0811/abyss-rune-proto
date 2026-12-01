@@ -299,3 +299,10 @@ kbd{border-radius:0;border-color:var(--line2)}
 .rtStep{border-radius:0;border-color:var(--line)}.rtStep.on{border-color:var(--ember)}
 .campHud b{font-family:var(--serif);color:var(--goldhi);letter-spacing:.08em}
 input{border-radius:0!important;border-color:var(--line2)!important;background:#0e0b0b!important}
+/* v1.02 */
+.tagline{margin:6px 0 0;font:500 clamp(15px,1.5vw,20px) var(--serif);letter-spacing:.28em;color:#d8c9a8;text-shadow:0 1px 10px #000}
+.worldRow{display:block;background:none}
+#selTabs{display:none}
+.tagRow.plain{gap:14px}.tagRow.plain .tg{border:0;background:none;padding:0;font-size:13px;color:var(--dim)}.tagRow.plain .tg em{color:var(--dim);font-weight:600}.tagRow.plain .tg em::after{content:" ·"}
+.pickKey{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--line2);color:var(--goldhi);font-weight:700;font-size:13px}
+.pickKey kbd{font-size:15px;font-weight:800;color:#fff4df;background:#5a2c14;border-color:#d49a5a;padding:1px 8px}

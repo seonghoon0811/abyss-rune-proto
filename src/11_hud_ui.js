@@ -169,12 +169,12 @@ function choiceCard(c,i){
  if(c.k==='heal')return`<button type="button" class="card" data-i="${i}">${svg('heal','#ff6b6b','rgba(255,107,107,.12)')}<b>회복</b><small>최대 체력의 50% 회복</small></button>`;
  if(c.k==='soul')return`<button type="button" class="card" data-i="${i}">${svg('soul','#9fd6ff','rgba(159,214,255,.12)')}<b>잿불</b><small>잿불 +3</small></button>`;
  if(c.k==='evo'||c.k==='fuse'){const w=WEAPONS[c.id],src=c.k==='evo'?`조건 달성 · ${WEAPONS[w.from].name} → 이 스킬`:`조건 달성 · ${WEAPONS[w.from[0]].name} + ${WEAPONS[w.from[1]].name} → 이 스킬 · 스킬 칸 +1`;
-  return`<button type="button" class="card gold" data-i="${i}">${svg(w.icon,w.col,'rgba(255,210,74,.12)')}<b>${w.name} <span class="tag" style="color:#ffd24a">${c.k==='evo'?'진화':'융합'}</span></b><small>${src}</small><small style="color:#e8dcc4">${w.desc[0]}</small><small>선택 키 ${i+1}</small></button>`;}
+  return`<button type="button" class="card gold" data-i="${i}">${svg(w.icon,w.col,'rgba(255,210,74,.12)')}<b>${w.name} <span class="tag" style="color:#ffd24a">${c.k==='evo'?'진화':'융합'}</span></b><small>${src}</small><small style="color:#e8dcc4">${w.desc[0]}</small><small><span class="pickKey"><kbd>${i+1}</kbd>번 키 또는 클릭</span></small></button>`;}
  const D=c.k==='w'?WEAPONS[c.id]:PASSIVES[c.id],desc=c.k==='w'?D.desc[c.l-1]:D.desc+` (총 ${c.l}단계)`;
  const LK=cardLinks(c,i);const nxt=roadmap(c,LK);
  const lk=LK.some(x=>x.own)?`<small class="lkb">내 스킬과 연결됨 · ${LK.filter(x=>x.own).map(x=>NM(x.f,x.f.col)).join(', ')}</small>`:LK.length?`<small class="lkb dim">${LK.map(x=>x.html).join('<br>')}</small>`:'';
  const rc=S._rec&&S._rec.i===i?`<span class="rec">★ 추천 · ${S._rec.txt}</span>`:'';
- return`<button type="button" class="card${LK.some(x=>x.own)?' link':''}${rc?' recd':''}" data-i="${i}">${rc}${svg(c.k==='w'?D.icon:c.id,D.col,'rgba(255,255,255,.05)')}<b>${D.name} <span class="tag">${c.l===1?'신규':'Lv.'+c.l}</span></b>${c.k==='w'?`<span class="tgs2">${tagChips(D)}</span>`:''}<small>${c.k==='w'?(D.wt?WTYPES[D.wt].n+' 스킬':'공용 스킬'):'패시브'} · ${desc}</small>${lk}${nxt}<small>선택 키 ${i+1}</small></button>`;
+ return`<button type="button" class="card${LK.some(x=>x.own)?' link':''}${rc?' recd':''}" data-i="${i}">${rc}${svg(c.k==='w'?D.icon:c.id,D.col,'rgba(255,255,255,.05)')}<b>${D.name} <span class="tag">${c.l===1?'신규':'Lv.'+c.l}</span></b>${c.k==='w'?`<span class="tgs2">${tagChips(D)}</span>`:''}<small>${c.k==='w'?(D.wt?WTYPES[D.wt].n+' 스킬':'공용 스킬'):'패시브'} · ${desc}</small>${lk}${nxt}<small><span class="pickKey"><kbd>${i+1}</kbd>번 키 또는 클릭</span></small></button>`;
 }
 /* v0.9.85 레벨업 카드의 진화·융합 안내를 '단계표'로: 각 단계에 ✓(됨)/○(아직), 이 카드를 고르면 어떻게 되는지, 마지막 줄에 결과 */
 /* v0.10.36 진화·융합 대상이 무슨 스킬인지 한 줄(속성 칩 + 설명)로 항상 보여 주고, 단계별 조건은 'ⓘ 조건 보기'로 펼침(터치에서도 같음, 펼침 상태 기억) */
@@ -371,7 +371,7 @@ function renderSet(){const B=a=>`<button class="btn ghost" ${a} type="button"></
  return `<div class="setp"><h3>소리</h3><div class="row">${B('data-snd="music"')}${B('data-snd="sfx"')}</div>
  <h3>화면</h3><div class="row">${B('data-q')}${B('data-bri')}${B('data-fls')}${B('data-num')}${B('data-fpsb')}</div>
  <h3>타격감</h3><div class="row">${B('data-efa')}${B('data-shk')}${B('data-hst')}</div>
- <h3>원정</h3><div class="row"><button class="btn ghost" id="quitBtn" type="button">원정 포기</button></div>
+ <h3>원정</h3><div class="row"><button class="btn ghost" id="quitBtn" type="button">야영지로 돌아가기</button></div>
  <h3>플레이 기록</h3><div class="row">${plogOnline()?`<button class="btn ghost" id="logSend" type="button" aria-pressed="${meta.set.send!==false}">기록 자동 전송 · ${meta.set.send!==false?'켜짐':'꺼짐'}</button>`:''}<button class="btn ghost" id="logBtn" type="button">파일로 내보내기 (${PLOG.runs.length}판)</button><button class="btn ghost" id="logClr" type="button">기록 지우기</button></div>
  <p class="sub" style="margin-top:6px">${plogOnline()?(meta.set.send!==false?`원정 종료 → 익명 자동 전송 · 테스터 ${plogTid()}${plogPending()?` · 보낼 기록 ${plogPending()}판`:''} · 추가 작업 없음`:'자동 전송 · 꺼짐 · 파일 내보내기'):'테스터 · 내보낸 파일 전달'} · 이름·연락처 · 기록 안 함</p>
  <p class="sub" style="margin-top:8px">설정 · 즉시 저장 · 다음 원정 유지</p></div>`;}
@@ -414,9 +414,9 @@ $('pauseBody').addEventListener('click',e=>{
 let lastToggle=0;
 function togglePause(t){lastToggle=performance.now();if(state==='play'){state='pause';if(t)tab=t;S.newItems=0;renderPause();show('pause');}else if(state==='pause'){hide('pause');state='play';}}
 $('resumeBtn').addEventListener('click',()=>togglePause());
-/* v0.10.34 원정 포기: 일시정지 화면 위쪽 빨간 버튼(설정 탭 버튼도 같음). 실수 방지로 3초 안에 한 번 더 눌러야 포기 */
-let quitArm=0;function quitPress(b){const now=performance.now();if(now-quitArm<3000){quitArm=0;document.querySelectorAll('#quitTop,#quitBtn').forEach(x=>{x.classList.remove('arm');x.textContent='원정 포기';});hide('pause');endRun(false,true);return;}
- quitArm=now;b.classList.add('arm');b.textContent='한 번 더 누르면 포기';setTimeout(()=>{if(performance.now()-quitArm>=2900){b.classList.remove('arm');b.textContent='원정 포기';}},3000);}
+/* v0.10.34 야영지로 돌아가기: 일시정지 화면 위쪽 빨간 버튼(설정 탭 버튼도 같음). 실수 방지로 3초 안에 한 번 더 눌러야 포기 */
+let quitArm=0;function quitPress(b){const now=performance.now();if(now-quitArm<3000){quitArm=0;document.querySelectorAll('#quitTop,#quitBtn').forEach(x=>{x.classList.remove('arm');x.textContent='야영지로 돌아가기';});hide('pause');endRun(false,true);return;}
+ quitArm=now;b.classList.add('arm');b.textContent='한 번 더 누르면 포기';setTimeout(()=>{if(performance.now()-quitArm>=2900){b.classList.remove('arm');b.textContent='야영지로 돌아가기';}},3000);}
 $('quitTop').addEventListener('click',e=>quitPress(e.currentTarget));
 $('pauseBody').addEventListener('click',e=>{const qb=e.target.closest('#quitBtn');if(qb){quitPress(qb);}
  if(e.target.closest('#logBtn'))plogExport();
@@ -437,7 +437,7 @@ function endRun(win,quit){
  const bonus=Math.floor(S.kills/40),gained=Math.round((S.souls+bonus)*(1+meta.up.greed*.1));
  state='over';hide('lvup');hide('pause');
  plog('run_end',{win:!!win,quit:!!quit,kills:S.kills,sec:Math.round(S.t),souls:gained,skills:Object.keys(P.weapons)});if(PLOG.cur)PLOG.cur.endK=(PLOG.cur.endK||0)+1;plogEndExtra(PLOG.cur);plogSave();if(!win)PLOG.cur=null;
- $('overTitle').textContent=win?'심연의 문 · 닫힘':quit?'원정 포기':'쓰러짐';
+ $('overTitle').textContent=win?'심연의 문 · 닫힘':quit?'야영지로 돌아가기':'쓰러짐';
  $('overBody').innerHTML=`<p class="sub">${CLASSES[P.cls].name} · Lv.${P.lvl} · ${actInfo().name} · 처치 ${S.kills} · 원정 시간 ${Math.floor(S.t/60)}분 ${Math.floor(S.t%60)}초</p><p>획득 잿불 <span class="soul">${gained}</span> <small style="color:#a39a8c">(수집 ${S.souls} + 처치 보너스 ${bonus}${meta.up.greed?` · 탐욕 +${meta.up.greed*10}%`:''})</small></p><p class="sub">최종 스킬 · ${Object.keys(P.weapons).map(id=>WEAPONS[id].name).join(', ')}</p>${dmgTable()}<p class="sub" id="plogSt"></p>${plogCanSend()?`<div id="fbBox" style="margin-top:8px"><p class="sub">이번 판은 어땠나요? (선택)</p><div class="row">${[1,2,3,4,5].map(n=>`<button class="btn ghost" data-fb="${n}" type="button" aria-label="별점 ${n}">${'★'.repeat(n)}</button>`).join('')}</div><div class="row"><input id="fbTxt" maxlength="100" placeholder="한 줄 의견 · 이름·연락처 금지" style="flex:1;min-width:200px;padding:8px;background:#1a1414;color:#e8dcc8;border:1px solid #4a3a30;border-radius:6px"><button class="btn ghost" id="fbSend" type="button">의견 보내기</button></div></div>`:''}`;
  const bank=()=>{meta.souls+=gained;saveMeta();};
  if(win){$('overBtns').innerHTML='<button class="btn" id="contBtn" type="button">심연으로 계속</button><button class="btn ghost" id="homeBtn" type="button">야영지로 귀환</button>';
