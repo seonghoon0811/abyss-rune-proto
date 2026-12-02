@@ -73,8 +73,8 @@ function drawPlace(g,img,w,h,ix,iy,sx,sy,zoom,free){/* 그림 속 점(ix,iy: 0~1
 const FOG=[];function drawFog(g,w,h,t,m){const F=flmSpr();if(!FOG.length)for(let i=0;i<14;i++)FOG.push([Math.random(),.45+Math.random()*.5,.18+Math.random()*.25,.004+Math.random()*.008,Math.random()*9]);
  g.save();for(const f of FOG){const x=((f[0]+t*f[3])%1.3-.15)*w,y=f[1]*h+Math.sin(t*.2+f[4])*h*.01,r=f[2]*w;g.globalAlpha=.10+.05*Math.sin(t*.3+f[4]);
   const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(150,145,140,.55)');gr.addColorStop(1,'rgba(150,145,140,0)');g.fillStyle=gr;g.fillRect(x-r,y-r*.5,r*2,r);}g.restore();}
-function drawTitleBg(g,w,h,t,dt){const im=uiImg('ui_title');
- if(im){const L=BALANCE.UI_ART.title,m=drawPlace(g,im,w,h,.5,.5,w*.5,h*.5,1.02);const fx=m.ox+L.fire[0]*m.dw,fy=m.oy+L.fire[1]*m.dh;
+function drawTitleBg(g,w,h,t,dt,key){/* v1.11 key = 'title'(로그인) / 'lobby'(로비) */const L=BALANCE.UI_ART[key||'title']||BALANCE.UI_ART.title,im=uiImg(L.img||'ui_title');
+ if(im){m=drawPlace(g,im,w,h,.5,.5,w*.5,h*.5,1.02);const fx=m.ox+L.fire[0]*m.dw,fy=m.oy+L.fire[1]*m.dh;
   for(const L2 of (L.lights||[])){const lx=m.ox+L2[0]*m.dw,ly=m.oy+L2[1]*m.dh;runeLight(g,lx,ly,m.s*L2[2],t,lx,(L.cols||[])[(L.lights||[]).indexOf(L2)]||'255,170,80');}
   drawFog(g,w,h,t,m);scEmbers(g,w,h,dt);
   const v=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,w,h);return;}
@@ -139,7 +139,7 @@ class LobbyScreen extends Screen{
   if($('slotOv').classList.contains('on')){if(e.code==='Escape'){hide('slotOv');SLOT_UI.ask=null;return true;}if(e.code==='Enter'){slotAskDo();return true;}return false;}
   const m=/^Digit([1-9])$/.exec(e.code);if(m&&+m[1]<=SLOT_N){slotEnter(+m[1]-1);return true;}
   if(e.code==='Enter'&&meta.slot>=0&&meta.slots[meta.slot]){slotEnter(meta.slot);return true;}return false;}
- draw(g,w,h,dt){drawTitleBg(g,w,h,this.t,dt);}
+ draw(g,w,h,dt){drawTitleBg(g,w,h,this.t,dt,'lobby');}
 }
 /* ---------- 3. 모닥불 클래스 선택 ---------- */
 /* v1.00 실시간 불꽃: 부드러운 입자 스프라이트를 더하기 합성으로 쌓아 장작에서 타오르는 불(모든 배경 공용) */
